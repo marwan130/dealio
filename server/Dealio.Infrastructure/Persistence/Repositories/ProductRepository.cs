@@ -69,7 +69,6 @@ public class ProductRepository : IProductRepository
                     .Include(p => p.Category)
                     .Include(p => p.Images)
                     .Include(p => p.Listings)
-                        .ThenInclude(l => l.PriceHistories)
                     .Where(p => orderedIds.Contains(p.ProductId))
                     .ToListAsync();
 
@@ -105,7 +104,6 @@ public class ProductRepository : IProductRepository
 
         var items = await sortedQuery
             .Include(p => p.Listings)
-                .ThenInclude(l => l.PriceHistories)
             .Skip(pagination.Page * pagination.Size)
             .Take(pagination.Size)
             .ToListAsync();

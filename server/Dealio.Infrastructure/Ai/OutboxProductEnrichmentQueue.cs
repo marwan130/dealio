@@ -10,6 +10,9 @@ public sealed class OutboxProductEnrichmentQueue(ApplicationDbContext db) : IPro
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    public async Task EnqueueEmbeddingAsync(Guid productId, CancellationToken cancellationToken = default)
+        => await EnqueueAsync(productId, EnrichmentRouting.EmbeddingMessageType, cancellationToken);
+
     public async Task EnqueueAttributesAsync(Guid productId, CancellationToken cancellationToken = default)
         => await EnqueueAsync(productId, EnrichmentRouting.AttributesMessageType, cancellationToken);
 

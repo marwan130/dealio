@@ -16,6 +16,8 @@ public class ProductService : IProductService
     private readonly ICurrencyRepository _currencyRepository;
     private readonly IStoreRepository _storeRepository;
     private readonly IListingRepository _listingRepository;
+    private readonly IPriceHistoryRepository? _priceHistoryRepository;
+    private readonly IProductMatchingService? _matchingService;
     private readonly IProductEnrichmentQueue? _enrichmentQueue;
 
     public ProductService(
@@ -24,13 +26,17 @@ public class ProductService : IProductService
         ICurrencyRepository currencyRepository,
         IStoreRepository storeRepository,
         IListingRepository listingRepository,
-        IProductEnrichmentQueue? enrichmentQueue = null)
+        IProductMatchingService? matchingService = null,
+        IProductEnrichmentQueue? enrichmentQueue = null,
+        IPriceHistoryRepository? priceHistoryRepository = null)
     {
         _productRepository = productRepository;
         _categoryRepository = categoryRepository;
         _currencyRepository = currencyRepository;
         _storeRepository = storeRepository;
         _listingRepository = listingRepository;
+        _priceHistoryRepository = priceHistoryRepository;
+        _matchingService = matchingService;
         _enrichmentQueue = enrichmentQueue;
     }
 
@@ -39,7 +45,20 @@ public class ProductService : IProductService
         PaginationRequest pagination)
     {
         var paged = await _productRepository.GetAllAsync(filter, pagination);
-        var mapped = paged.Content.Select(MapToSummary);
+
+        // The list query no longer carries full price histories. One extra
+        // batched query fetches the latest two observations per listing,
+        // which is all a summary card needs, instead of every historical row.
+        var listingIds = paged.Content
+            .SelectMany(product => product.Listings)
+            .Select(listing => listing.ListingId)
+            .Distinct()
+            .ToList();
+        var recent = _priceHistoryRepository is null || listingIds.Count == 0
+            ? null
+            : await _priceHistoryRepository.GetLatestTwoByListingIdsAsync(listingIds);
+
+        var mapped = paged.Content.Select(product => MapToSummary(product, recent));
         return PagedResult<ProductSummaryResponse>.From(mapped, paged.Page, paged.Size, paged.TotalElements);
     }
 
@@ -109,6 +128,13 @@ public class ProductService : IProductService
 
         var exactMatch = await TryAttachToExactMatchAsync(searchResult, normalizedUrl, store, currencyCode);
         if (exactMatch is not null) return exactMatch;
+
+        // Exact title identity is cheap and precise; only when it misses do we
+        // pay for an embedding lookup against the existing catalog.
+        var semanticMatch = await TryAttachToSemanticMatchAsync(
+            searchResult, normalizedUrl, store, currencyCode, category.CategoryId);
+        if (semanticMatch is not null) return semanticMatch;
+
         var product = new Product
         {
             ProductId = Guid.NewGuid(),
@@ -163,10 +189,24 @@ public class ProductService : IProductService
         await _productRepository.AddAsync(product);
 
         // Outbox write on the enrichment queue, not an inline API call: the
-        // import response never waits on an LLM provider.
+        // import response never waits on an embedding or LLM provider.
+        await EnqueueEmbeddingSafeAsync(product.ProductId);
         await EnqueueAttributesSafeAsync(product.ProductId);
 
         return await GetByIdAsync(product.ProductId);
+    }
+
+    private async Task EnqueueEmbeddingSafeAsync(Guid productId)
+    {
+        if (_enrichmentQueue is null) return;
+        try
+        {
+            await _enrichmentQueue.EnqueueEmbeddingAsync(productId);
+        }
+        catch
+        {
+            // The recovery sweep in ProductEnrichmentWorker picks this up.
+        }
     }
 
     private async Task EnqueueAttributesSafeAsync(Guid productId)
@@ -206,6 +246,37 @@ public class ProductService : IProductService
         var existingListing = await _listingRepository.GetByUrlAsync(normalizedUrl);
         if (existingListing is not null) return await GetByIdAsync(existingListing.ProductId);
 
+        return await AttachListingAsync(product, result, normalizedUrl, store, currencyCode);
+    }
+
+    private async Task<ProductResponse?> TryAttachToSemanticMatchAsync(
+        ProductSearchResult result,
+        string normalizedUrl,
+        Store store,
+        string currencyCode,
+        long? categoryId)
+    {
+        if (_matchingService is null) return null;
+
+        var match = await _matchingService.FindBestMatchAsync(result.Name, null, categoryId);
+        if (match is null) return null;
+
+        var product = await _productRepository.GetByIdWithDetailsAsync(match.ProductId);
+        if (product is null) return null;
+
+        var existingListing = await _listingRepository.GetByUrlAsync(normalizedUrl);
+        if (existingListing is not null) return await GetByIdAsync(existingListing.ProductId);
+
+        return await AttachListingAsync(product, result, normalizedUrl, store, currencyCode);
+    }
+
+    private async Task<ProductResponse> AttachListingAsync(
+        Product product,
+        ProductSearchResult result,
+        string normalizedUrl,
+        Store store,
+        string currencyCode)
+    {
         var now = DateTime.UtcNow;
         var listing = new StoreProductListing
         {
@@ -289,6 +360,7 @@ public class ProductService : IProductService
         };
 
         await _productRepository.AddAsync(product);
+        await EnqueueEmbeddingSafeAsync(product.ProductId);
         await EnqueueAttributesSafeAsync(product.ProductId);
         return MapToResponse(product);
     }
@@ -313,6 +385,7 @@ public class ProductService : IProductService
         await _productRepository.UpdateAsync(product);
         if (identityChanged)
         {
+            await EnqueueEmbeddingSafeAsync(product.ProductId);
             await EnqueueAttributesSafeAsync(product.ProductId);
         }
         return MapToResponse(product);
@@ -326,16 +399,27 @@ public class ProductService : IProductService
         await _productRepository.DeleteAsync(product);
     }
 
-    private static ProductSummaryResponse MapToSummary(Product product)
+    private static ProductSummaryResponse MapToSummary(
+        Product product,
+        IReadOnlyDictionary<Guid, IReadOnlyList<PriceHistory>>? recent = null)
     {
         var activeListings = product.Listings.Where(l => l.IsActive).ToList();
-        var latestPrices = activeListings
-            .Select(l => l.PriceHistories.OrderByDescending(ph => ph.RecordedAt).FirstOrDefault())
-            .Where(ph => ph != null)
+        var observations = activeListings.ToDictionary(
+            listing => listing.ListingId,
+            listing => recent is null
+                ? (IReadOnlyList<PriceHistory>)listing.PriceHistories
+                    .OrderByDescending(price => price.RecordedAt)
+                    .ToList()
+                : recent.GetValueOrDefault(listing.ListingId) ?? []);
+
+        var latestPrices = observations.Values
+            .Select(list => list.FirstOrDefault())
+            .Where(price => price != null)
             .ToList();
 
         var (lowestPrice, currency) = GetLowestComparablePrice(latestPrices);
-        var (previousPrice, previousRecordedAt, changePercent) = GetPreviousComparison(activeListings, lowestPrice, currency);
+        var (previousPrice, previousRecordedAt, changePercent) =
+            GetPreviousComparison(activeListings, observations, lowestPrice, currency);
 
         return new ProductSummaryResponse
         {
@@ -356,7 +440,10 @@ public class ProductService : IProductService
     }
 
     private static (decimal? PreviousPrice, DateTime? PreviousRecordedAt, decimal? PriceChangePercent) GetPreviousComparison(
-        IReadOnlyCollection<StoreProductListing> activeListings, decimal? lowestPrice, string? currency)
+        IReadOnlyCollection<StoreProductListing> activeListings,
+        IReadOnlyDictionary<Guid, IReadOnlyList<PriceHistory>> observations,
+        decimal? lowestPrice,
+        string? currency)
     {
         if (lowestPrice is null || currency is null)
             return (null, null, null);
@@ -364,15 +451,19 @@ public class ProductService : IProductService
         // The house offer behind LowestPrice: the active, non excluded
         // listing whose latest observation *is* that lowest price (most
         // observed one wins on ties). Previous = its immediately earlier
-        // observation, with a 24hΓÇô30d window so day to day re-scrapes of
+        // observation, with a 24h–30d window so day to day re-scrapes of
         // the same price don't mask the last real movement.
         var representative = activeListings
-            .Where(l => !l.IsExcluded)
-            .Select(l => new
+            .Where(listing => !listing.IsExcluded)
+            .Select(listing =>
             {
-                Listing = l,
-                Latest = l.PriceHistories.OrderByDescending(ph => ph.RecordedAt).FirstOrDefault(),
-                Observations = l.PriceHistories.Count
+                var history = observations.GetValueOrDefault(listing.ListingId) ?? [];
+                return new
+                {
+                    Listing = listing,
+                    Latest = history.FirstOrDefault(),
+                    Observations = history.Count
+                };
             })
             .Where(x => x.Latest != null
                         && x.Latest.Price == lowestPrice.Value
@@ -385,7 +476,8 @@ public class ProductService : IProductService
             return (null, null, null);
 
         var latest = representative.Latest;
-        var previous = representative.Listing.PriceHistories
+        var history = observations.GetValueOrDefault(representative.Listing.ListingId) ?? [];
+        var previous = history
             .Where(ph => ph.RecordedAt <= latest.RecordedAt.AddHours(-24)
                          && ph.RecordedAt >= latest.RecordedAt.AddDays(-30))
             .OrderByDescending(ph => ph.RecordedAt)

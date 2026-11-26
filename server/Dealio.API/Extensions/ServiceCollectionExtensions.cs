@@ -43,7 +43,7 @@ public static class ServiceCollectionExtensions
         var parsedConnection = ParseConnectionUri(rawConnection);
 
         services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseNpgsql(parsedConnection)
+            options.UseNpgsql(parsedConnection, npgsql => npgsql.UseVector())
                    .ConfigureWarnings(warnings =>
                        warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
 
@@ -280,6 +280,17 @@ public static class ServiceCollectionExtensions
         });
         services.AddScoped<IProductSpecService, GeminiProductSpecService>();
 
+        services.Configure<EmbeddingOptions>(configuration.GetSection("Embeddings"));
+        services.AddHttpClient("ai-embeddings", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(30);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Dealio/1.0 (+product embeddings)");
+        });
+        services.AddScoped<IEmbeddingService, GeminiEmbeddingService>();
+        services.AddScoped<IProductMatchingService, ProductMatchingService>();
+        services.AddScoped<IProductEmbeddingUpdater, ProductEmbeddingUpdater>();
+        services.AddScoped<IProductEnrichmentQueue, OutboxProductEnrichmentQueue>();
+
         services.Configure<AttributeExtractionOptions>(configuration.GetSection("AttributeExtraction"));
         services.AddHttpClient("ai-attributes", client =>
         {
@@ -288,7 +299,6 @@ public static class ServiceCollectionExtensions
         });
         services.AddScoped<IProductAttributeExtractor, GeminiAttributeExtractor>();
         services.AddScoped<IProductAttributeService, ProductAttributeService>();
-        services.AddScoped<IProductEnrichmentQueue, OutboxProductEnrichmentQueue>();
 
         services.AddSingleton<IProductDiscoveryProvider, TavilyProductDiscoveryProvider>();
         services.AddScoped<IProductDiscoveryProvider, LocalCatalogDiscoveryProvider>();

@@ -1,0 +1,140 @@
+{"id":"p001","title_a":"Apple iPhone 15 Pro Max 256GB Natural Titanium","title_b":"Apple iPhone 15 Pro Max 256 GB - Titanium","label":1,"note":"same SKU, storage spacing and finish wording differ"}
+{"id":"p002","title_a":"Samsung Galaxy S24 Ultra 12GB 512GB Titanium Gray","title_b":"Samsung Galaxy S24 Ultra 512GB - Titanium Gray","label":1,"note":"same SKU, RAM omitted by one store"}
+{"id":"p003","title_a":"Sony WH-1000XM5 Wireless Noise Cancelling Headphones Black","title_b":"Sony WH1000XM5 Bluetooth Headphones - Black","label":1,"note":"hyphen dropped in model number"}
+{"id":"p004","title_a":"Apple AirPods Pro (2nd generation) USB-C","title_b":"Apple AirPods Pro 2 with USB-C Charging Case","label":1,"note":"generation written two ways"}
+{"id":"p005","title_a":"Dell XPS 13 9340 Intel Core Ultra 7 155H 16GB 512GB","title_b":"Dell XPS 13 9340 Laptop Ultra 7 16GB 512GB","label":1,"note":"CPU suffix and form factor word differ"}
+{"id":"p006","title_a":"Lenovo ThinkPad X1 Carbon Gen 12 14\" Ultra 7 32GB 1TB","title_b":"Lenovo ThinkPad X1 Carbon 12th Gen 14 inch 1TB 32GB","label":1,"note":"ordinal vs Gen, spec order swapped"}
+{"id":"p007","title_a":"Apple MacBook Air 13-inch M3 8GB 256GB Midnight","title_b":"Apple MacBook Air 13 M3 256GB Midnight","label":1,"note":"same SKU, RAM omitted"}
+{"id":"p008","title_a":"HP Spectre x360 14-eu0000 16GB 1TB","title_b":"HP Spectre x360 14 1TB 16GB","label":1,"note":"same model, suffix trimmed"}
+{"id":"p009","title_a":"Logitech MX Master 3S Wireless Mouse Graphite","title_b":"Logitech MX Master 3S Bluetooth Mouse - Graphite","label":1,"note":"connectivity wording differs"}
+{"id":"p010","title_a":"Anker 737 Power Bank 24000mAh 140W","title_b":"Anker 737 24000 mAh 140W PowerCore","label":1,"note":"unit spacing and product line word"}
+{"id":"p011","title_a":"Samsung 980 PRO 1TB NVMe M.2 SSD","title_b":"Samsung 980 Pro PCIe 4.0 NVMe 1TB","label":1,"note":"interface detail written differently"}
+{"id":"p012","title_a":"LG UltraGear 27GP850 27\" QHD 165Hz","title_b":"LG 27GP850 UltraGear 27 inch QHD Gaming Monitor","label":1,"note":"one adds the category word"}
+{"id":"p013","title_a":"ASUS ROG Strix G16 RTX 4060 i7-13650HX 16GB 512GB","title_b":"ASUS ROG Strix G16 Gaming Laptop RTX 4060 512GB","label":1,"note":"same configuration, CPU omitted"}
+{"id":"p014","title_a":"Canon EOS R50 Mirrorless Camera 18-45mm Kit","title_b":"Canon EOS R50 + RF-S 18-45mm Lens","label":1,"note":"kit description differs"}
+{"id":"p015","title_a":"Sony PlayStation 5 Slim Disc 1TB","title_b":"Sony PS5 Slim 1TB Disc Edition","label":1,"note":"abbreviation"}
+{"id":"p016","title_a":"Microsoft Xbox Series X 1TB","title_b":"Xbox Series X Console 1TB","label":1,"note":"brand word dropped"}
+{"id":"p017","title_a":"Nintendo Switch OLED White","title_b":"Nintendo Switch OLED Console - White","label":1,"note":"category word added"}
+{"id":"p018","title_a":"Dyson V15 Detect Absolute Cordless Vacuum","title_b":"Dyson V15 Detect Absolute Stick Vacuum","label":1,"note":"cordless vs stick"}
+{"id":"p019","title_a":"Philips Airfryer XXL HD9860","title_b":"Philips XXL Air Fryer HD9860/90","label":1,"note":"model suffix"}
+{"id":"p020","title_a":"Nespresso Vertuo Next Coffee Machine","title_b":"Nespresso Vertuo Next by De'Longhi","label":1,"note":"manufacturer word added"}
+{"id":"p021","title_a":"Samsung Galaxy Watch 6 44mm Bluetooth Graphite","title_b":"Samsung Galaxy Watch6 44 mm Graphite","label":1,"note":"space in product line"}
+{"id":"p022","title_a":"Apple Watch Series 9 45mm GPS Midnight","title_b":"Apple Watch S9 45mm GPS - Midnight","label":1,"note":"Series abbreviated"}
+{"id":"p023","title_a":"Garmin Forerunner 265 GPS Watch","title_b":"Garmin Forerunner 265 Running Watch","label":1,"note":"category synonym"}
+{"id":"p024","title_a":"Amazon Kindle Paperwhite 11th Gen 16GB","title_b":"Kindle Paperwhite 2021 16GB","label":1,"note":"generation vs year"}
+{"id":"p025","title_a":"iPad Air 11-inch M2 128GB Space Gray","title_b":"Apple iPad Air M2 11\" 128GB Space Grey","label":1,"note":"grey/gray spelling"}
+{"id":"p026","title_a":"Samsung Galaxy Tab S9 FE 128GB","title_b":"Samsung Tab S9 FE 128 GB","label":1,"note":"brand and unit spacing"}
+{"id":"p027","title_a":"JBL Charge 5 Portable Speaker Black","title_b":"JBL Charge5 Bluetooth Speaker - Black","label":1,"note":"space in model"}
+{"id":"p028","title_a":"Bose QuietComfort Ultra Headphones Black","title_b":"Bose QC Ultra Wireless Headphones Black","label":1,"note":"line abbreviated"}
+{"id":"p029","title_a":"Sonos One SL Smart Speaker","title_b":"Sonos One SL Wireless Speaker","label":1,"note":"smart vs wireless"}
+{"id":"p030","title_a":"Marshall Emberton II Bluetooth Speaker","title_b":"Marshall Emberton 2 Portable Speaker","label":1,"note":"roman numeral vs digit"}
+{"id":"p031","title_a":"Keychron K3 Pro Wireless Keyboard","title_b":"Keychron K3 Pro Low Profile Mechanical Keyboard","label":1,"note":"description expanded"}
+{"id":"p032","title_a":"Razer DeathAdder V3 Pro","title_b":"Razer DeathAdder V3 Pro Wireless Gaming Mouse","label":1,"note":"category words added"}
+{"id":"p033","title_a":"Samsung Odyssey G7 32\" 240Hz","title_b":"Samsung Odyssey G7 32 inch Curved Gaming Monitor","label":1,"note":"refresh rate omitted"}
+{"id":"p034","title_a":"TCL 55C745 55\" QLED 4K","title_b":"TCL 55C745 4K QLED Google TV 55 inch","label":1,"note":"smart platform added"}
+{"id":"p035","title_a":"Hisense 65U7K 65\" Mini-LED 4K","title_b":"Hisense U7K 65 inch Mini LED TV","label":1,"note":"punctuation"}
+{"id":"p036","title_a":"LG C3 55\" OLED evo 4K","title_b":"LG OLED55C3 55 inch OLED TV","label":1,"note":"model naming order"}
+{"id":"p037","title_a":"Samsung HW-Q800C Soundbar","title_b":"Samsung Q800C 3.1.2ch Soundbar","label":1,"note":"channel detail added"}
+{"id":"p038","title_a":"Google Nest Hub 2nd Gen","title_b":"Google Nest Hub (2nd generation) Smart Display","label":1,"note":"generation and category"}
+{"id":"p039","title_a":"Ring Video Doorbell 4","title_b":"Ring Doorbell 4 Battery","label":1,"note":"same unit, feature word"}
+{"id":"p040","title_a":"Xiaomi Robot Vacuum S10","title_b":"Xiaomi Mi Robot Vacuum S10","label":1,"note":"Mi branding"}
+{"id":"p041","title_a":"Anker Soundcore Life Q30","title_b":"Soundcore by Anker Life Q30 Headphones","label":1,"note":"brand order and category"}
+{"id":"p042","title_a":"Beats Studio Pro Black","title_b":"Beats Studio Pro Wireless Headphones - Black","label":1,"note":"category words added"}
+{"id":"p043","title_a":"Nothing Phone (2) 256GB Dark Grey","title_b":"Nothing Phone 2 256 GB - Dark Grey","label":1,"note":"parentheses and spacing"}
+{"id":"p044","title_a":"OnePlus 12 16GB 512GB Flowy Emerald","title_b":"OnePlus 12 512GB 16GB Emerald","label":1,"note":"spec order, colour shortened"}
+{"id":"p045","title_a":"Google Pixel 8 Pro 128GB Obsidian","title_b":"Google Pixel 8 Pro 128 GB Black","label":1,"note":"Obsidian is Google's black"}
+{"id":"p046","title_a":"Xiaomi 14 Ultra 16GB 512GB Black","title_b":"Xiaomi 14 Ultra 512GB 16GB","label":1,"note":"colour omitted"}
+{"id":"p047","title_a":"Honor Magic6 Pro 12GB 512GB","title_b":"Honor Magic 6 Pro 512GB","label":1,"note":"space in product line"}
+{"id":"p048","title_a":"Huawei MatePad 11.5 128GB","title_b":"Huawei MatePad 11.5 inch 128GB","label":1,"note":"unit word"}
+{"id":"p049","title_a":"Lenovo IdeaPad Slim 5 Ryzen 7 16GB 512GB","title_b":"Lenovo IdeaPad Slim 5 16GB 512GB Ryzen 7","label":1,"note":"spec order"}
+{"id":"p050","title_a":"Acer Aspire 5 A515 i5-1235U 8GB 512GB","title_b":"Acer Aspire 5 15.6 inch i5 512GB","label":1,"note":"CPU detail and screen added"}
+{"id":"p051","title_a":"MSI Katana 15 RTX 4050 i7 16GB 1TB","title_b":"MSI Katana 15 Gaming Laptop RTX4050 1TB","label":1,"note":"same configuration"}
+{"id":"p052","title_a":"Apple Magic Keyboard with Touch ID","title_b":"Apple Magic Keyboard Touch ID Numeric Keypad","label":1,"note":"same keyboard revision"}
+{"id":"p053","title_a":"Samsung T7 Shield 2TB Portable SSD","title_b":"Samsung T7 Shield 2 TB External SSD","label":1,"note":"portable vs external"}
+{"id":"p054","title_a":"SanDisk Extreme Pro 128GB SDXC","title_b":"SanDisk Extreme PRO 128 GB UHS-I SD Card","label":1,"note":"speed class added"}
+{"id":"p055","title_a":"Elgato Stream Deck MK.2","title_b":"Elgato Stream Deck MK2 15 Keys","label":1,"note":"punctuation and detail"}
+{"id":"p056","title_a":"Logitech C920 HD Pro Webcam","title_b":"Logitech C920 Pro HD 1080p Webcam","label":1,"note":"resolution added"}
+{"id":"p057","title_a":"TP-Link Deco X50 Mesh WiFi 6 3-Pack","title_b":"TP-Link Deco X50 AX3000 Whole Home Mesh 3 Pack","label":1,"note":"standard and description"}
+{"id":"p058","title_a":"Netgear Nighthawk RAX50 AX5400","title_b":"NETGEAR Nighthawk 6-Stream AX5400 Router","label":1,"note":"model code vs stream count"}
+{"id":"p059","title_a":"Segway Ninebot Max G30","title_b":"Segway Ninebot KickScooter MAX G30","label":1,"note":"category word added"}
+{"id":"p060","title_a":"Xiaomi Electric Scooter 4 Pro","title_b":"Xiaomi Mi Electric Scooter 4 Pro","label":1,"note":"Mi branding"}
+{"id":"p061","title_a":"Bosch Serie 6 Dishwasher SMS6ZCW00M","title_b":"Bosch Series 6 SMS6ZCW00M Dishwasher","label":1,"note":"Serie vs Series"}
+{"id":"p062","title_a":"LG 8kg Front Load Washing Machine F4WV308S6E","title_b":"LG F4WV308S6E 8 kg Washing Machine","label":1,"note":"load type omitted, order"}
+{"id":"p063","title_a":"Samsung 655L Side by Side Fridge RS65R5691B4","title_b":"Samsung RS65R5691B4 655L Refrigerator","label":1,"note":"fridge vs refrigerator"}
+{"id":"p064","title_a":"Panasonic NN-SD27HS Microwave 27L","title_b":"Panasonic 27L Inverter Microwave NN-SD27HS","label":1,"note":"feature word added"}
+{"id":"p065","title_a":"Braun Series 9 Pro 9465cc Shaver","title_b":"Braun Series 9 Pro Wet & Dry Electric Shaver","label":1,"note":"model code vs feature"}
+{"id":"p066","title_a":"Dyson Supersonic Hair Dryer HD08","title_b":"Dyson Supersonic HD08 Hair Dryer","label":1,"note":"order swapped"}
+{"id":"p067","title_a":"Apple AirTag 4 Pack","title_b":"Apple AirTag Pack of 4","label":1,"note":"quantity wording"}
+{"id":"p068","title_a":"Tile Mate 2024 Bluetooth Tracker","title_b":"Tile Mate (2024) Item Finder","label":1,"note":"category synonym"}
+{"id":"p069","title_a":"Nintendo Switch Pro Controller","title_b":"Nintendo Switch Pro Wireless Controller","label":1,"note":"connectivity added"}
+{"id":"p070","title_a":"Sony DualSense Wireless Controller White","title_b":"PS5 DualSense Controller - White","label":1,"note":"platform vs brand"}
+{"id":"n001","title_a":"Apple iPhone 15 Pro Max 256GB Natural Titanium","title_b":"Apple iPhone 15 Pro Max 512GB Natural Titanium","label":0,"note":"storage differs"}
+{"id":"n002","title_a":"Apple iPhone 15 Pro Max 256GB","title_b":"Apple iPhone 15 Plus 256GB","label":0,"note":"Pro Max vs Plus"}
+{"id":"n003","title_a":"Samsung Galaxy S24 Ultra 512GB","title_b":"Samsung Galaxy S24+ 512GB","label":0,"note":"Ultra vs Plus"}
+{"id":"n004","title_a":"Samsung Galaxy S23 256GB","title_b":"Samsung Galaxy S24 256GB","label":0,"note":"generation differs"}
+{"id":"n005","title_a":"Apple AirPods Pro 2 USB-C","title_b":"Apple AirPods 4 ANC","label":0,"note":"different line"}
+{"id":"n006","title_a":"Sony WH-1000XM5 Wireless Headphones","title_b":"Sony WH-1000XM4 Wireless Headphones","label":0,"note":"generation differs"}
+{"id":"n007","title_a":"Apple MacBook Air 13 M3 8GB 256GB","title_b":"Apple MacBook Air 13 M2 8GB 256GB","label":0,"note":"chip differs"}
+{"id":"n008","title_a":"Apple MacBook Air 13 M3 256GB","title_b":"Apple MacBook Pro 13 M3 256GB","label":0,"note":"Air vs Pro"}
+{"id":"n009","title_a":"Dell XPS 13 9340 Ultra 7 16GB 512GB","title_b":"Dell XPS 15 9530 Ultra 7 16GB 512GB","label":0,"note":"screen size differs"}
+{"id":"n010","title_a":"Lenovo ThinkPad X1 Carbon Gen 12","title_b":"Lenovo ThinkPad X1 Carbon Gen 11","label":0,"note":"generation differs"}
+{"id":"n011","title_a":"Logitech MX Master 3S","title_b":"Logitech MX Anywhere 3S","label":0,"note":"different model"}
+{"id":"n012","title_a":"Samsung 980 PRO 1TB NVMe SSD","title_b":"Samsung 990 PRO 1TB NVMe SSD","label":0,"note":"different model"}
+{"id":"n013","title_a":"LG UltraGear 27GP850 27\" QHD","title_b":"LG UltraGear 27GP83B 27\" QHD","label":0,"note":"different model suffix"}
+{"id":"n014","title_a":"ASUS ROG Strix G16 RTX 4060 512GB","title_b":"ASUS ROG Strix G16 RTX 4070 512GB","label":0,"note":"GPU differs"}
+{"id":"n015","title_a":"Canon EOS R50 Kit","title_b":"Canon EOS R10 Kit","label":0,"note":"different body"}
+{"id":"n016","title_a":"Sony PlayStation 5 Slim Disc 1TB","title_b":"Sony PlayStation 5 Pro 2TB","label":0,"note":"different revision"}
+{"id":"n017","title_a":"Microsoft Xbox Series X 1TB","title_b":"Microsoft Xbox Series S 512GB","label":0,"note":"different model"}
+{"id":"n018","title_a":"Nintendo Switch OLED White","title_b":"Nintendo Switch Lite White","label":0,"note":"different model"}
+{"id":"n019","title_a":"Dyson V15 Detect Absolute","title_b":"Dyson V15s Detect Submarine","label":0,"note":"different variant"}
+{"id":"n020","title_a":"Philips Airfryer XXL HD9860","title_b":"Philips Airfryer XXL HD9650","label":0,"note":"different model code"}
+{"id":"n021","title_a":"Samsung Galaxy Watch 6 44mm","title_b":"Samsung Galaxy Watch 6 40mm","label":0,"note":"case size differs"}
+{"id":"n022","title_a":"Apple Watch Series 9 45mm GPS","title_b":"Apple Watch Series 9 41mm GPS","label":0,"note":"case size differs"}
+{"id":"n023","title_a":"Garmin Forerunner 265","title_b":"Garmin Forerunner 265S","label":0,"note":"S variant"}
+{"id":"n024","title_a":"Kindle Paperwhite 16GB","title_b":"Kindle Paperwhite Signature Edition 32GB","label":0,"note":"different edition and storage"}
+{"id":"n025","title_a":"iPad Air 11-inch M2 128GB","title_b":"iPad Pro 11-inch M4 128GB","label":0,"note":"different line"}
+{"id":"n026","title_a":"Samsung Galaxy Tab S9 FE 128GB","title_b":"Samsung Galaxy Tab S9 128GB","label":0,"note":"FE vs flagship"}
+{"id":"n027","title_a":"JBL Charge 5","title_b":"JBL Charge 4","label":0,"note":"generation differs"}
+{"id":"n028","title_a":"Bose QuietComfort Ultra","title_b":"Bose QuietComfort 45","label":0,"note":"different model"}
+{"id":"n029","title_a":"Sonos One SL","title_b":"Sonos Era 100","label":0,"note":"different model"}
+{"id":"n030","title_a":"Marshall Emberton II","title_b":"Marshall Emberton III","label":0,"note":"generation differs"}
+{"id":"n031","title_a":"Keychron K3 Pro","title_b":"Keychron K3","label":0,"note":"Pro vs non-Pro"}
+{"id":"n032","title_a":"Razer DeathAdder V3 Pro","title_b":"Razer DeathAdder V3","label":0,"note":"wireless vs wired"}
+{"id":"n033","title_a":"Samsung Odyssey G7 32\"","title_b":"Samsung Odyssey G9 49\"","label":0,"note":"size and model differ"}
+{"id":"n034","title_a":"TCL 55C745 55\" QLED","title_b":"TCL 55C655 55\" QLED","label":0,"note":"different series"}
+{"id":"n035","title_a":"Hisense 65U7K Mini-LED","title_b":"Hisense 65U8K Mini-LED","label":0,"note":"different series"}
+{"id":"n036","title_a":"LG C3 55\" OLED","title_b":"LG C4 55\" OLED","label":0,"note":"generation differs"}
+{"id":"n037","title_a":"Samsung HW-Q800C Soundbar","title_b":"Samsung HW-Q700C Soundbar","label":0,"note":"different model"}
+{"id":"n038","title_a":"Google Nest Hub 2nd Gen","title_b":"Google Nest Hub Max","label":0,"note":"different model"}
+{"id":"n039","title_a":"Ring Video Doorbell 4","title_b":"Ring Video Doorbell Pro 2","label":0,"note":"different model"}
+{"id":"n040","title_a":"Xiaomi Robot Vacuum S10","title_b":"Xiaomi Robot Vacuum S10+","label":0,"note":"plus variant"}
+{"id":"n041","title_a":"Soundcore Life Q30","title_b":"Soundcore Life Q35","label":0,"note":"different model"}
+{"id":"n042","title_a":"Beats Studio Pro","title_b":"Beats Solo 4","label":0,"note":"different line"}
+{"id":"n043","title_a":"Nothing Phone 2 256GB","title_b":"Nothing Phone 2a 256GB","label":0,"note":"different model"}
+{"id":"n044","title_a":"OnePlus 12 512GB","title_b":"OnePlus 12R 512GB","label":0,"note":"different model"}
+{"id":"n045","title_a":"Google Pixel 8 Pro 128GB","title_b":"Google Pixel 8 128GB","label":0,"note":"Pro vs base"}
+{"id":"n046","title_a":"Xiaomi 14 Ultra 512GB","title_b":"Xiaomi 14 512GB","label":0,"note":"Ultra vs base"}
+{"id":"n047","title_a":"Honor Magic6 Pro 512GB","title_b":"Honor Magic6 Lite 256GB","label":0,"note":"different model and storage"}
+{"id":"n048","title_a":"Huawei MatePad 11.5 128GB","title_b":"Huawei MatePad 11.5 S 128GB","label":0,"note":"S variant"}
+{"id":"n049","title_a":"Lenovo IdeaPad Slim 5 14\" 512GB","title_b":"Lenovo IdeaPad Slim 5 16\" 512GB","label":0,"note":"screen size differs"}
+{"id":"n050","title_a":"Acer Aspire 5 i5 512GB","title_b":"Acer Aspire 5 Ryzen 5 512GB","label":0,"note":"CPU platform differs"}
+{"id":"n051","title_a":"MSI Katana 15 RTX 4050 1TB","title_b":"MSI Katana 17 RTX 4050 1TB","label":0,"note":"screen size differs"}
+{"id":"n052","title_a":"Apple Magic Keyboard with Touch ID","title_b":"Apple Magic Keyboard without Touch ID","label":0,"note":"different revision"}
+{"id":"n053","title_a":"Samsung T7 Shield 2TB","title_b":"Samsung T7 Shield 4TB","label":0,"note":"capacity differs"}
+{"id":"n054","title_a":"SanDisk Extreme Pro 128GB SDXC","title_b":"SanDisk Extreme Pro 256GB SDXC","label":0,"note":"capacity differs"}
+{"id":"n055","title_a":"Elgato Stream Deck MK.2","title_b":"Elgato Stream Deck +","label":0,"note":"different model"}
+{"id":"n056","title_a":"Logitech C920 HD Pro Webcam","title_b":"Logitech C922 Pro Stream Webcam","label":0,"note":"different model"}
+{"id":"n057","title_a":"TP-Link Deco X50 3-Pack","title_b":"TP-Link Deco X50 2-Pack","label":0,"note":"pack size differs"}
+{"id":"n058","title_a":"Netgear Nighthawk RAX50 AX5400","title_b":"Netgear Nighthawk RAX70 AX6600","label":0,"note":"different model"}
+{"id":"n059","title_a":"Segway Ninebot Max G30","title_b":"Segway Ninebot Max G2","label":0,"note":"generation differs"}
+{"id":"n060","title_a":"Xiaomi Electric Scooter 4 Pro","title_b":"Xiaomi Electric Scooter 4 Lite","label":0,"note":"trim differs"}
+{"id":"n061","title_a":"Bosch Serie 6 Dishwasher SMS6ZCW00M","title_b":"Bosch Serie 8 Dishwasher SMV8YCX01E","label":0,"note":"series differs"}
+{"id":"n062","title_a":"LG 8kg Front Load Washing Machine","title_b":"LG 9kg Front Load Washing Machine","label":0,"note":"capacity differs"}
+{"id":"n063","title_a":"Samsung 655L Side by Side Fridge","title_b":"Samsung 617L Side by Side Fridge","label":0,"note":"capacity differs"}
+{"id":"n064","title_a":"Panasonic 27L Inverter Microwave","title_b":"Panasonic 32L Inverter Microwave","label":0,"note":"capacity differs"}
+{"id":"n065","title_a":"Braun Series 9 Pro 9465cc","title_b":"Braun Series 8 8457cc","label":0,"note":"series differs"}
+{"id":"n066","title_a":"Dyson Supersonic HD08 Hair Dryer","title_b":"Dyson Airwrap Multi-Styler","label":0,"note":"different product"}
+{"id":"n067","title_a":"Apple AirTag 4 Pack","title_b":"Apple AirTag 1 Pack","label":0,"note":"quantity differs"}
+{"id":"n068","title_a":"Tile Mate 2024","title_b":"Tile Pro 2024","label":0,"note":"different model"}
+{"id":"n069","title_a":"Nintendo Switch Pro Controller","title_b":"Nintendo Joy-Con Pair","label":0,"note":"different accessory"}
+{"id":"n070","title_a":"Sony DualSense Wireless Controller","title_b":"Sony DualSense Edge Wireless Controller","label":0,"note":"Edge variant"}

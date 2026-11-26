@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using Pgvector;
 
 #nullable disable
 
@@ -923,6 +924,41 @@ namespace Dealio.Infrastructure.Migrations
                     b.ToTable("UserProductTrackings");
                 });
 
+            modelBuilder.Entity("Dealio.Infrastructure.Persistence.Entities.ProductEmbedding", b =>
+                {
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Vector>("Embedding")
+                        .IsRequired()
+                        .HasColumnType("vector(768)");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SourceHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("ProductId");
+
+                    b.HasIndex("Embedding")
+                        .HasDatabaseName("idx_product_embeddings_hnsw");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Embedding"), "hnsw");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Embedding"), new[] { "vector_cosine_ops" });
+
+                    b.ToTable("ProductEmbeddings");
+                });
+
             modelBuilder.Entity("Dealio.Domain.Entities.Notification", b =>
                 {
                     b.HasOne("Dealio.Domain.Entities.PriceHistory", "PriceHistory")
@@ -1111,6 +1147,15 @@ namespace Dealio.Infrastructure.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Dealio.Infrastructure.Persistence.Entities.ProductEmbedding", b =>
+                {
+                    b.HasOne("Dealio.Domain.Entities.Product", null)
+                        .WithOne()
+                        .HasForeignKey("Dealio.Infrastructure.Persistence.Entities.ProductEmbedding", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Dealio.Domain.Entities.Category", b =>

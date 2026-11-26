@@ -2,6 +2,7 @@ namespace Dealio.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
 using Dealio.Domain.Entities;
+using Dealio.Infrastructure.Persistence.Entities;
 
 public class ApplicationDbContext : DbContext
 {
@@ -25,6 +26,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<ProductSearchSessionEvent> ProductSearchSessionEvents { get; set; }
     public DbSet<ProductSpec> ProductSpecs { get; set; }
     public DbSet<ProductAttribute> ProductAttributes { get; set; }
+    public DbSet<ProductEmbedding> ProductEmbeddings { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
