@@ -161,3 +161,24 @@ export interface ProductFeedItem {
   previousRecordedAt?: string | null;
   priceChangePercent?: number | null;
 }
+
+export interface PriceForecastResponse {
+  available: boolean;
+  reason?: string | null;
+  horizonDays: number;
+  points: number;
+  dropProbability?: number | null;
+  recommendation?: "wait" | "buy" | null;
+  expectedChangePct?: number | null;
+  model?: string | null;
+  modelVersion?: string | null;
+  trainedAt?: string | null;
+  latencyMs?: number;
+  currency?: string | null;
+  baseline?: {
+    model?: string | null;
+    probability: number;
+    threshold: number;
+    recommendation?: string | null;
+  } | null;
+}

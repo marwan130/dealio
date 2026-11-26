@@ -18,14 +18,16 @@ public class ProductsController : ControllerBase
     private readonly ApplicationDbContext _db;
     private readonly IProductImageResolver _imageResolver;
     private readonly IProductSpecService _specService;
+    private readonly IPriceForecastService _forecastService;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public ProductsController(IProductService productService, ApplicationDbContext db, IProductImageResolver imageResolver, IProductSpecService specService)
+    public ProductsController(IProductService productService, ApplicationDbContext db, IProductImageResolver imageResolver, IProductSpecService specService, IPriceForecastService forecastService)
     {
         _productService = productService;
         _db = db;
         _imageResolver = imageResolver;
         _specService = specService;
+        _forecastService = forecastService;
     }
 
     [HttpGet]
@@ -158,6 +160,18 @@ public class ProductsController : ControllerBase
         return sheet is null
             ? NotFound(ApiResponse<ProductSpecsResponse>.Fail("NOT_FOUND", "No spec sheet for this product yet."))
             : Ok(ApiResponse<ProductSpecsResponse>.Ok(sheet));
+    }
+
+    // Always 200: Available=false is the contract for "no forecast", whether
+    // the history is short or the Python service is down. The product page
+    // treats it as an absent element, never as an error state.
+    [HttpGet("{productId:guid}/price-forecast")]
+    [AllowAnonymous]
+    [EnableRateLimiting("search")]
+    public async Task<IActionResult> GetPriceForecast(Guid productId, CancellationToken ct)
+    {
+        var forecast = await _forecastService.GetAsync(productId, ct);
+        return Ok(ApiResponse<PriceForecastResponse>.Ok(forecast));
     }
 
     // On demand by design: a signed in user explicitly triggers the

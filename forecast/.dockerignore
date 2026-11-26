@@ -1,0 +1,5 @@
+# Keep the training cache and local artefacts out of images and git noise.
+__pycache__/
+*.pyc
+.pytest_cache/
+artifacts/

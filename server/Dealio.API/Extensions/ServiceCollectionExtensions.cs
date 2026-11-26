@@ -311,6 +311,14 @@ public static class ServiceCollectionExtensions
         services.Configure<NaturalSearchOptions>(configuration.GetSection("NaturalSearch"));
         services.AddScoped<INaturalSearchService, NaturalSearchService>();
 
+        services.Configure<PriceForecastOptions>(configuration.GetSection("Forecast"));
+        services.AddHttpClient("price-forecast", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Dealio/1.0 (+price forecast)");
+        });
+        services.AddScoped<IPriceForecastService, PriceForecastService>();
+
         services.AddSingleton<IProductDiscoveryProvider, TavilyProductDiscoveryProvider>();
         services.AddScoped<IProductDiscoveryProvider, LocalCatalogDiscoveryProvider>();
         services.AddScoped<ICurrencyConversionService, ExchangeRateConversionService>();

@@ -11,6 +11,7 @@ import { apiFetch, asUuid } from "../../lib/api";
 import { convertCurrency } from "../../lib/currency-client";
 import type {
   ListingResponse,
+  PriceForecastResponse,
   PriceObservation,
   ProductResponse,
   TrackingResponse,
@@ -197,6 +198,26 @@ export function ProductDetailsPage({
   const [chartZoom, setChartZoom] = useState(1);
   const [specSheet, setSpecSheet] = useState<SpecSheet | null>(null);
   const [specsResearching, setSpecsResearching] = useState(false);
+  const [forecast, setForecast] = useState<PriceForecastResponse | null>(null);
+
+  useEffect(() => {
+    if (!asUuid(id)) {
+      setForecast(null);
+      return;
+    }
+    let cancelled = false;
+    setForecast(null);
+    apiFetch(`/v1/products/${id}/price-forecast`)
+      .then((data) => {
+        if (!cancelled) setForecast(data);
+      })
+      .catch(() => {
+        if (!cancelled) setForecast(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   async function saveTarget(
     tracking: TrackingResponse,
@@ -723,6 +744,25 @@ export function ProductDetailsPage({
                   ? v.productMovementDown(movement.percent, movement.since)
                   : v.productMovementUp(movement.percent, movement.since)}
               </span>
+            </p>
+          ) : null}
+          {forecast?.available && forecast.recommendation ? (
+            <p
+              className={`price-forecast price-forecast--${forecast.recommendation}`}
+              role="status"
+            >
+              <span className="price-forecast-label">
+                {v.productForecastLabel}
+              </span>
+              {forecast.recommendation === "wait"
+                ? v.productForecastWait(
+                    forecast.horizonDays,
+                    Math.round((forecast.dropProbability ?? 0) * 100),
+                  )
+                : v.productForecastBuy(
+                    forecast.horizonDays,
+                    Math.round((forecast.dropProbability ?? 0) * 100),
+                  )}
             </p>
           ) : null}
           <div className="product-hero-cta">

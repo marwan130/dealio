@@ -1,0 +1,124 @@
+{
+  "generated_at_utc": "2026-11-26T15:40:48Z",
+  "model": "hist-gradient-boosting-v1",
+  "model_version": "2026.11-drop-v1",
+  "baseline": "moving-average-crossover",
+  "horizon_days": 7,
+  "drop_threshold": 0.02,
+  "dataset": {
+    "source": "simulated",
+    "reason": "live database has too few price observations to train on",
+    "seed": 7,
+    "series": 360,
+    "splits": {
+      "train": {
+        "rows": 51207,
+        "first_day": "2024-01-14",
+        "last_day": "2025-09-30",
+        "drop_rate": 0.2011
+      },
+      "validation": {
+        "rows": 10459,
+        "first_day": "2025-10-01",
+        "last_day": "2025-12-31",
+        "drop_rate": 0.1964
+      },
+      "test": {
+        "rows": 24976,
+        "first_day": "2026-01-01",
+        "last_day": "2027-04-21",
+        "drop_rate": 0.2047
+      }
+    }
+  },
+  "validation": {
+    "model": {
+      "rows": 10459,
+      "accuracy": 0.6908,
+      "precision": 0.3597,
+      "recall": 0.7361,
+      "f1": 0.4832,
+      "predicted_positive_rate": 0.402,
+      "true_positives": 1512,
+      "false_positives": 2692,
+      "true_negatives": 5713,
+      "false_negatives": 542,
+      "roc_auc": 0.7764,
+      "threshold": 0.21,
+      "horizon_days": 7,
+      "log_loss": 0.4093
+    },
+    "baseline": {
+      "rows": 10459,
+      "accuracy": 0.717,
+      "precision": 0.2107,
+      "recall": 0.1607,
+      "f1": 0.1823,
+      "predicted_positive_rate": 0.1497,
+      "true_positives": 330,
+      "false_positives": 1236,
+      "true_negatives": 7169,
+      "false_negatives": 1724,
+      "roc_auc": 0.5553,
+      "threshold": 0.02,
+      "horizon_days": 7
+    }
+  },
+  "test": {
+    "model": {
+      "rows": 24976,
+      "accuracy": 0.6979,
+      "precision": 0.381,
+      "recall": 0.7614,
+      "f1": 0.5078,
+      "predicted_positive_rate": 0.4092,
+      "true_positives": 3893,
+      "false_positives": 6326,
+      "true_negatives": 13537,
+      "false_negatives": 1220,
+      "roc_auc": 0.7945,
+      "threshold": 0.21,
+      "horizon_days": 7
+    },
+    "baseline": {
+      "rows": 24976,
+      "accuracy": 0.6844,
+      "precision": 0.173,
+      "recall": 0.1434,
+      "f1": 0.1568,
+      "predicted_positive_rate": 0.1696,
+      "true_positives": 733,
+      "false_positives": 3503,
+      "true_negatives": 16360,
+      "false_negatives": 4380,
+      "roc_auc": 0.5426,
+      "threshold": 0.02,
+      "horizon_days": 7
+    },
+    "lift": {
+      "f1": 0.351,
+      "precision": 0.208,
+      "recall": 0.618
+    }
+  },
+  "features": [
+    "last_vs_ma7",
+    "last_vs_ma14",
+    "last_vs_ma30",
+    "ma7_vs_ma30",
+    "ma7_vs_ma14",
+    "std7_pct",
+    "std14_pct",
+    "slope7_pct_day",
+    "slope14_pct_day",
+    "last_vs_min30",
+    "last_vs_max30",
+    "drawdown30",
+    "change_days7",
+    "change_days14",
+    "days_since_change",
+    "range30_pct",
+    "last_change_pct",
+    "volatility30"
+  ]
+}

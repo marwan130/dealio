@@ -383,6 +383,9 @@ export interface Strings {
   dashFeedOpen: (name: string) => string;
   productMovementDown: (percent: number, date: string) => string;
   productMovementUp: (percent: number, date: string) => string;
+  productForecastLabel: string;
+  productForecastWait: (days: number, probability: number) => string;
+  productForecastBuy: (days: number, probability: number) => string;
   productOfferBest: string;
   productOfferVerified: string;
   productOfferStale: string;
@@ -1025,6 +1028,11 @@ const en: Strings = {
   dashFeedOpen: (name) => `Open ${name}`,
   productMovementDown: (percent, date) => `down ${percent}% since ${date}`,
   productMovementUp: (percent, date) => `up ${percent}% since ${date}`,
+  productForecastLabel: "7-day price outlook",
+  productForecastWait: (days, probability) =>
+    `Price drop likely: ${probability}% chance within ${days} days, so waiting may pay off.`,
+  productForecastBuy: (days, probability) =>
+    `No drop expected: ${probability}% chance within ${days} days, so buying now looks reasonable.`,
   productOfferBest: "Best verified price",
   productOfferVerified: "Verified",
   productOfferStale: "Stale",
@@ -1681,6 +1689,11 @@ const ar: Strings = {
   dashFeedOpen: (name) => `فتح ${name}`,
   productMovementDown: (percent, date) => `انخفض ${percent}% منذ ${date}`,
   productMovementUp: (percent, date) => `ارتفع ${percent}% منذ ${date}`,
+  productForecastLabel: "توقع السعر لسبعة أيام",
+  productForecastWait: (days, probability) =>
+    `انخفاض محتمل: فرصة ${probability}% خلال ${days} أيام، قد يكون الانتظار أفضل.`,
+  productForecastBuy: (days, probability) =>
+    `لا انخفاض متوقع: الفرصة ${probability}% خلال ${days} أيام، الشراء الآن منطقي.`,
   productOfferBest: "أفضل سعر موثّق",
   productOfferVerified: "موثّق",
   productOfferStale: "قديم",
