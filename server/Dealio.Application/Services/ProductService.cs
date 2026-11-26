@@ -16,19 +16,22 @@ public class ProductService : IProductService
     private readonly ICurrencyRepository _currencyRepository;
     private readonly IStoreRepository _storeRepository;
     private readonly IListingRepository _listingRepository;
+    private readonly IProductEnrichmentQueue? _enrichmentQueue;
 
     public ProductService(
         IProductRepository productRepository,
         ICategoryRepository categoryRepository,
         ICurrencyRepository currencyRepository,
         IStoreRepository storeRepository,
-        IListingRepository listingRepository)
+        IListingRepository listingRepository,
+        IProductEnrichmentQueue? enrichmentQueue = null)
     {
         _productRepository = productRepository;
         _categoryRepository = categoryRepository;
         _currencyRepository = currencyRepository;
         _storeRepository = storeRepository;
         _listingRepository = listingRepository;
+        _enrichmentQueue = enrichmentQueue;
     }
 
     public async Task<PagedResult<ProductSummaryResponse>> GetAllAsync(
@@ -158,7 +161,25 @@ public class ProductService : IProductService
 
         product.Listings.Add(listing);
         await _productRepository.AddAsync(product);
+
+        // Outbox write on the enrichment queue, not an inline API call: the
+        // import response never waits on an LLM provider.
+        await EnqueueAttributesSafeAsync(product.ProductId);
+
         return await GetByIdAsync(product.ProductId);
+    }
+
+    private async Task EnqueueAttributesSafeAsync(Guid productId)
+    {
+        if (_enrichmentQueue is null) return;
+        try
+        {
+            await _enrichmentQueue.EnqueueAttributesAsync(productId);
+        }
+        catch
+        {
+            // Attribute extraction is optional; the product still imports.
+        }
     }
 
     private async Task<ProductResponse?> TryAttachToExactMatchAsync(
@@ -268,6 +289,7 @@ public class ProductService : IProductService
         };
 
         await _productRepository.AddAsync(product);
+        await EnqueueAttributesSafeAsync(product.ProductId);
         return MapToResponse(product);
     }
 
@@ -280,12 +302,19 @@ public class ProductService : IProductService
             _ = await _categoryRepository.GetByIdAsync(request.CategoryId.Value)
                 ?? throw new NotFoundException(nameof(Category), request.CategoryId.Value);
 
+        var identityChanged = !string.Equals(product.Name, request.Name, StringComparison.Ordinal)
+            || !string.Equals(product.Brand, request.Brand, StringComparison.Ordinal);
+
         product.Name = request.Name;
         product.Brand = request.Brand;
         product.CategoryId = request.CategoryId;
         product.Description = request.Description;
 
         await _productRepository.UpdateAsync(product);
+        if (identityChanged)
+        {
+            await EnqueueAttributesSafeAsync(product.ProductId);
+        }
         return MapToResponse(product);
     }
 
@@ -335,7 +364,7 @@ public class ProductService : IProductService
         // The house offer behind LowestPrice: the active, non excluded
         // listing whose latest observation *is* that lowest price (most
         // observed one wins on ties). Previous = its immediately earlier
-        // observation, with a 24h–30d window so day to day re-scrapes of
+        // observation, with a 24hΓÇô30d window so day to day re-scrapes of
         // the same price don't mask the last real movement.
         var representative = activeListings
             .Where(l => !l.IsExcluded)

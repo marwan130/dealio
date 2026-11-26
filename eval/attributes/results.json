@@ -1,0 +1,46 @@
+{
+  "generated_at_utc": "2026-11-25T17:33:21Z",
+  "api": "http://localhost:5001",
+  "cost_estimate": {
+    "input_usd_per_million_tokens": 0.1,
+    "output_usd_per_million_tokens": 0.4,
+    "note": "estimated from measured tokens at published list prices"
+  },
+  "titles": 60,
+  "evaluated": 60,
+  "missing": 0,
+  "field_accuracy": {
+    "brand": 1.0,
+    "storage": 0.9833,
+    "color": 1.0,
+    "condition": 1.0
+  },
+  "categorical_accuracy": 0.9958,
+  "model_exact_accuracy": 0.8167,
+  "model_token_f1": 0.9449,
+  "latency_ms": {
+    "p50": 1705.0,
+    "p95": 6999.0,
+    "mean": 2745.0
+  },
+  "tokens": {
+    "prompt_total": 5176,
+    "completion_total": 2885,
+    "prompt_mean": 86.3,
+    "completion_mean": 48.1
+  },
+  "estimated_cost_usd_per_1000": 0.02786,
+  "cache_hit_rate": 0.0333,
+  "per_field_errors": {
+    "brand": [],
+    "storage": [
+      {
+        "id": "a010",
+        "expected": null,
+        "actual": "24000mah"
+      }
+    ],
+    "color": [],
+    "condition": []
+  }
+}

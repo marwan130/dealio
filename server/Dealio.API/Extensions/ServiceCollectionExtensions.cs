@@ -31,6 +31,7 @@ using Dealio.Infrastructure.Currencies;
 using Dealio.API.Infrastructure;
 using Dealio.Infrastructure.Search;
 using Dealio.Infrastructure.Research;
+using Dealio.Infrastructure.Ai;
 
 public static class ServiceCollectionExtensions
 {
@@ -279,6 +280,16 @@ public static class ServiceCollectionExtensions
         });
         services.AddScoped<IProductSpecService, GeminiProductSpecService>();
 
+        services.Configure<AttributeExtractionOptions>(configuration.GetSection("AttributeExtraction"));
+        services.AddHttpClient("ai-attributes", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Dealio/1.0 (+attribute extraction)");
+        });
+        services.AddScoped<IProductAttributeExtractor, GeminiAttributeExtractor>();
+        services.AddScoped<IProductAttributeService, ProductAttributeService>();
+        services.AddScoped<IProductEnrichmentQueue, OutboxProductEnrichmentQueue>();
+
         services.AddSingleton<IProductDiscoveryProvider, TavilyProductDiscoveryProvider>();
         services.AddScoped<IProductDiscoveryProvider, LocalCatalogDiscoveryProvider>();
         services.AddScoped<ICurrencyConversionService, ExchangeRateConversionService>();
@@ -335,6 +346,7 @@ public static class ServiceCollectionExtensions
     {
         services.Configure<RabbitMqOptions>(configuration.GetSection("RabbitMq"));
         services.AddHostedService<RabbitMqOutboxWorker>();
+        services.AddHostedService<ProductEnrichmentWorker>();
         services.AddHostedService<AccountDeletionWorker>();
         return services;
     }

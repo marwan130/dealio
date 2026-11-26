@@ -24,6 +24,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<ProductSearchSession> ProductSearchSessions { get; set; }
     public DbSet<ProductSearchSessionEvent> ProductSearchSessionEvents { get; set; }
     public DbSet<ProductSpec> ProductSpecs { get; set; }
+    public DbSet<ProductAttribute> ProductAttributes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
