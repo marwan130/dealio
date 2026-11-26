@@ -1,0 +1,752 @@
+/* =====================================================================
+   Dealio expressive motion
+   ---------------------------------------------------------------------
+   The interaction language borrows from Material 3 Expressive (springy
+   press states, overshoot settles, icon personality, mechanical reels)
+   and folds it into Dealio's cut-paper comic shell: sheets land on the
+   page, cards snap like stamps, ink rings bloom from the tap point.
+
+   Everything here is additive motion only. Nothing changes layout,
+   colour or behaviour. All of it lives behind
+   prefers-reduced-motion: no-preference, and the companion module
+   (src/lib/expressive-motion.ts) only drives classes and the ink ring.
+
+   Loaded last from src/main.tsx so the springs win over the older
+   ease-based transitions without repeating every visual declaration.
+   ===================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    /* Expressive clock spring family, expressed as bezier overshoot. */
+    --motion-spring: cubic-bezier(0.2, 0.85, 0.25, 1.04);
+    --motion-spring-soft: cubic-bezier(0.3, 1.28, 0.62, 1);
+    --motion-snap: cubic-bezier(0.22, 0.9, 0.3, 1);
+    --motion-press: 90ms;
+  }
+
+  /* -------------------------------------------------------------------
+     Keyframes
+     ------------------------------------------------------------------- */
+
+  /* A page sheet dropping into place. Overshoot comes from the timing
+     function, so the keyframes stay simple. */
+  @keyframes dealio-page-in {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) scale(0.986);
+    }
+    62% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  /* Cards and list rows stamped onto the page after their container. */
+  @keyframes dealio-pop-in {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.965);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  /* Active nav tile gets a rubber-stamp squash instead of a flat swap. */
+  @keyframes dealio-nav-stamp {
+    0% {
+      scale: 0.9;
+    }
+    58% {
+      scale: 1.045;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+
+  /* Newly selected destination: the icon settles with a small twist. */
+  @keyframes dealio-icon-settle {
+    0% {
+      rotate: 0deg;
+      scale: 0.84;
+    }
+    55% {
+      rotate: -8deg;
+      scale: 1.1;
+    }
+    100% {
+      rotate: 0deg;
+      scale: 1;
+    }
+  }
+
+  /* Re-tapping the destination you are already on. */
+  @keyframes dealio-icon-bounce {
+    0% {
+      rotate: 0deg;
+      scale: 1;
+    }
+    30% {
+      rotate: -14deg;
+      scale: 1.18;
+    }
+    62% {
+      rotate: 9deg;
+      scale: 1.06;
+    }
+    100% {
+      rotate: 0deg;
+      scale: 1;
+    }
+  }
+
+  @keyframes dealio-badge-pop {
+    0% {
+      opacity: 0;
+      scale: 0.4;
+    }
+    70% {
+      opacity: 1;
+      scale: 1.14;
+    }
+    100% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  /* Price reel, borrowed from the clock's mechanical digits. */
+  @keyframes dealio-price-reel {
+    0% {
+      opacity: 0;
+      translate: 0 45%;
+      rotate: -1.4deg;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      translate: 0 0;
+      rotate: 0deg;
+    }
+  }
+
+  @keyframes dealio-menu-in {
+    0% {
+      opacity: 0;
+      translate: 0 -8px;
+      scale: 1 0.96;
+    }
+    100% {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1 1;
+    }
+  }
+
+  @keyframes dealio-scrim-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dealio-dialog-in {
+    0% {
+      opacity: 0;
+      translate: 0 14px;
+      scale: 0.95;
+      rotate: -0.6deg;
+    }
+    100% {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+      rotate: 0deg;
+    }
+  }
+
+  @keyframes dealio-toast-in {
+    0% {
+      opacity: 0;
+      translate: 0 18px;
+      rotate: -1.6deg;
+      scale: 0.96;
+    }
+    100% {
+      opacity: 1;
+      translate: 0 0;
+      rotate: 0deg;
+      scale: 1;
+    }
+  }
+
+  @keyframes dealio-tray-in {
+    0% {
+      opacity: 0;
+      translate: 0 120%;
+    }
+    100% {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes dealio-tab-stamp {
+    0% {
+      scale: 0.92;
+    }
+    55% {
+      scale: 1.05;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+
+  @keyframes dealio-chart-draw {
+    0% {
+      clip-path: inset(0 100% 0 0);
+      opacity: 0.4;
+    }
+    100% {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes dealio-point-pop {
+    0% {
+      opacity: 0;
+      scale: 0.2;
+    }
+    70% {
+      opacity: 1;
+      scale: 1.25;
+    }
+    100% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  /* Paper notes peel up onto the surface. Uses the independent rotate
+     property so the note's own hand-set tilt is preserved. */
+  @keyframes dealio-note-tilt {
+    0% {
+      opacity: 0;
+      rotate: -6deg;
+    }
+    60% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      rotate: 0deg;
+    }
+  }
+
+  @keyframes dealio-idle-float {
+    0%,
+    100% {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+    50% {
+      translate: 0 -5px;
+      rotate: 1.5deg;
+    }
+  }
+
+  @keyframes dealio-photo-settle {
+    0% {
+      opacity: 0;
+      scale: 1.06;
+      translate: 0 10px;
+    }
+    100% {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+    }
+  }
+
+  /* The comic signature: a ring of ink blooms from the tap point. */
+  @keyframes dealio-ink-tap {
+    0% {
+      opacity: 0.7;
+      scale: 0.3;
+    }
+    65% {
+      opacity: 0.24;
+    }
+    100% {
+      opacity: 0;
+      scale: 1.4;
+    }
+  }
+
+  /* -------------------------------------------------------------------
+     1. Page entrance
+     ------------------------------------------------------------------- */
+
+  .motion-page-enter > *,
+  .motion-page-enter > :is(.home-page, .product-detail-page) > * {
+    animation: dealio-page-in 460ms var(--motion-spring) backwards;
+  }
+
+  /* The two page roots own the cascade, so they stay put and their
+     sections do the travelling. */
+  .motion-page-enter > :is(.home-page, .product-detail-page) {
+    animation: none;
+  }
+
+  .motion-page-enter > *:nth-child(2),
+  .motion-page-enter > :is(.home-page, .product-detail-page) > *:nth-child(2) {
+    animation-delay: 55ms;
+  }
+
+  .motion-page-enter > *:nth-child(3),
+  .motion-page-enter > :is(.home-page, .product-detail-page) > *:nth-child(3) {
+    animation-delay: 110ms;
+  }
+
+  .motion-page-enter > *:nth-child(4),
+  .motion-page-enter > :is(.home-page, .product-detail-page) > *:nth-child(4) {
+    animation-delay: 165ms;
+  }
+
+  .motion-page-enter > *:nth-child(5),
+  .motion-page-enter > :is(.home-page, .product-detail-page) > *:nth-child(5) {
+    animation-delay: 220ms;
+  }
+
+  .motion-page-enter > *:nth-child(6),
+  .motion-page-enter > :is(.home-page, .product-detail-page) > *:nth-child(6) {
+    animation-delay: 275ms;
+  }
+
+  .motion-page-enter > *:nth-child(n + 7),
+  .motion-page-enter
+    > :is(.home-page, .product-detail-page)
+    > *:nth-child(n + 7) {
+    animation-delay: 320ms;
+  }
+
+  /* -------------------------------------------------------------------
+     2. Shell personality: nav icons, active stamp, logo, hamburger
+     ------------------------------------------------------------------- */
+
+  .sidebar .nav-item.is-active {
+    animation: dealio-nav-stamp 380ms var(--motion-spring-soft);
+  }
+
+  .sidebar .nav-item.is-active .nav-glyph {
+    animation: dealio-icon-settle 440ms var(--motion-spring);
+  }
+
+  .sidebar .nav-item.nav-tap .nav-glyph {
+    animation: dealio-icon-bounce 520ms var(--motion-spring);
+  }
+
+  .sidebar .nav-item .nav-glyph {
+    transform-origin: 50% 50%;
+    transition:
+      rotate 240ms var(--motion-spring),
+      scale 240ms var(--motion-spring) !important;
+  }
+
+  .sidebar .nav-item:hover .nav-glyph,
+  .sidebar .nav-item:focus-visible .nav-glyph {
+    rotate: -6deg;
+    scale: 1.07;
+  }
+
+  .sidebar .nav-count {
+    transform-origin: 50% 50%;
+    animation: dealio-badge-pop 420ms var(--motion-spring-soft) backwards;
+  }
+
+  /* The wordmark leans into the hover instead of just recolouring. */
+  .sidebar-brand-btn .sidebar-logo-img,
+  .sidebar-brand-btn .sidebar-logo-rail,
+  .topbar-brand img {
+    transition:
+      rotate 280ms var(--motion-spring),
+      scale 280ms var(--motion-spring) !important;
+  }
+
+  .sidebar-brand-btn:hover :is(.sidebar-logo-img, .sidebar-logo-rail),
+  .sidebar-brand-btn:focus-visible :is(.sidebar-logo-img, .sidebar-logo-rail),
+  .topbar-brand:hover img,
+  .topbar-brand:focus-visible img {
+    rotate: -3deg;
+    scale: 1.05;
+  }
+
+  /* Hamburger folds into the close cross with the same spring. */
+  .mobile-nav-toggle span {
+    transition:
+      transform 320ms var(--motion-spring),
+      opacity 180ms ease !important;
+  }
+
+  .mobile-nav-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  .mobile-nav-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+
+  .mobile-nav-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  /* The phone drawer rides the same spring as the rest of the shell. */
+  @media (max-width: 760px) {
+    .sidebar {
+      transition:
+        width var(--side-dur, 0.22s) var(--side-ease, ease),
+        transform 340ms var(--motion-spring) !important;
+    }
+  }
+
+  /* -------------------------------------------------------------------
+     3. Press and hover springs
+     ------------------------------------------------------------------- */
+
+  .button,
+  .icon-button,
+  .text-button,
+  .shelf-arrow,
+  .compare-search-add,
+  .compare-add-tile,
+  .product-tab,
+  .settings-category-nav button,
+  .discover-back-button,
+  .mobile-nav-toggle,
+  .topbar-brand,
+  .sidebar-brand-btn {
+    transition:
+      transform 260ms var(--motion-spring),
+      box-shadow 260ms var(--motion-spring),
+      border-color 180ms ease,
+      background-color 180ms ease,
+      color 180ms ease,
+      opacity 180ms ease !important;
+  }
+
+  .button:active:not(:disabled),
+  .icon-button:active:not(:disabled),
+  .shelf-arrow:active:not(:disabled),
+  .compare-search-add:active,
+  .compare-add-tile:active,
+  .discover-back-button:active,
+  .settings-category-nav button:active {
+    transform: translate(2px, 2px) scale(0.96) !important;
+    transition-duration: var(--motion-press) !important;
+  }
+
+  .text-button:active {
+    transform: translateY(1px) scale(0.97) !important;
+    transition-duration: var(--motion-press) !important;
+  }
+
+  .home-card,
+  .home-deal-card,
+  .home-cat-tile,
+  .deal-card,
+  .dash-tracked-card,
+  .tracking-card,
+  .notice-item,
+  .compare-head-card,
+  .settings-panel {
+    transition:
+      transform 300ms var(--motion-spring),
+      box-shadow 300ms var(--motion-spring),
+      border-color 180ms ease,
+      background-color 180ms ease !important;
+  }
+
+  /* Pressed paper: the card sinks toward the desk while the hover lift
+     is still active, so the rule has to outrank the hover declaration. */
+  html
+    body
+    .page-wrap
+    :is(
+      .home-card,
+      .home-deal-card,
+      .home-cat-tile,
+      .deal-card,
+      .dash-tracked-card,
+      .tracking-card,
+      .notice-item,
+      .compare-head-card
+    ):active {
+    transform: translate(2px, 2px) scale(0.988) !important;
+  }
+
+  /* Product media leans in under the cursor. The plates already clip. */
+  .home-card-media img,
+  .home-deal-media img,
+  .tracking-card-media img {
+    transition: transform 420ms var(--motion-spring) !important;
+  }
+
+  .home-card:hover .home-card-media img,
+  .home-card:focus-within .home-card-media img,
+  .home-deal-card:hover .home-deal-media img,
+  .home-deal-card:focus-within .home-deal-media img,
+  .tracking-card:hover .tracking-card-media img,
+  .tracking-card:focus-within .tracking-card-media img {
+    transform: scale(1.055);
+  }
+
+  .home-cat-mark {
+    transition:
+      rotate 420ms var(--motion-spring),
+      scale 420ms var(--motion-spring) !important;
+  }
+
+  .home-cat-tile:hover .home-cat-mark,
+  .home-cat-tile:focus-visible .home-cat-mark {
+    rotate: -3deg;
+    scale: 1.06;
+  }
+
+  /* -------------------------------------------------------------------
+     4. Data reveal cascades
+     ------------------------------------------------------------------- */
+
+  .motion-page-enter
+    :is(
+      .home-categories,
+      .shelf-track,
+      .stat-grid,
+      .dash-tracked-grid,
+      .notice-list,
+      .feed-grid,
+      .offers-table tbody,
+      .settings-panels
+    )
+    > :not(.feed-skeleton) {
+    animation: dealio-pop-in 400ms var(--motion-spring-soft) backwards;
+  }
+
+  .motion-page-enter
+    :is(
+      .home-categories,
+      .shelf-track,
+      .stat-grid,
+      .dash-tracked-grid,
+      .notice-list,
+      .feed-grid,
+      .offers-table tbody,
+      .settings-panels
+    )
+    > :nth-child(even) {
+    animation-delay: 70ms;
+  }
+
+  .motion-page-enter .home-deal-card,
+  .motion-page-enter .search-suggestions > * {
+    animation: dealio-pop-in 400ms var(--motion-spring-soft) backwards;
+  }
+
+  .motion-page-enter .home-deal-card {
+    animation-delay: 90ms;
+  }
+
+  .motion-page-enter .home-mosaic .home-editorial-photo {
+    animation: dealio-photo-settle 620ms var(--motion-spring) backwards;
+  }
+
+  /* Compare results and tracking rows join the same cascade. */
+  .motion-page-enter .compare-search-results li,
+  .motion-page-enter .table-wrap tbody tr {
+    animation: dealio-pop-in 340ms var(--motion-spring-soft) backwards;
+  }
+
+  .motion-page-enter .compare-search-results li:nth-child(even),
+  .motion-page-enter .table-wrap tbody tr:nth-child(even) {
+    animation-delay: 55ms;
+  }
+
+  /* Settings tabs and the products view switch stamp into place the way
+     a sidebar destination does. */
+  .settings-category-nav button.is-active,
+  .view-mode-switch button.is-selected {
+    animation: dealio-nav-stamp 320ms var(--motion-spring-soft);
+  }
+
+  /* -------------------------------------------------------------------
+     5. Price reel
+     ------------------------------------------------------------------- */
+
+  .price-display {
+    animation: dealio-price-reel 360ms var(--motion-spring) backwards;
+  }
+
+  /* Dashboard counters get the same mechanical reel. */
+  .metric-value {
+    animation: dealio-price-reel 340ms var(--motion-spring) backwards;
+  }
+
+  /* -------------------------------------------------------------------
+     6. Overlays: dropdowns, dialogs, toasts, tray, search
+     ------------------------------------------------------------------- */
+
+  /* The legacy rule pins dropdownFadeIn with !important, so the spring
+     replacement has to carry the same weight and load later. */
+  .custom-dropdown-menu {
+    transform-origin: top center;
+    animation: dealio-menu-in 220ms var(--motion-spring-soft) backwards !important;
+  }
+
+  .custom-dropdown-option {
+    animation: dealio-pop-in 260ms var(--motion-snap) backwards;
+  }
+
+  .custom-dropdown-option:nth-child(2) {
+    animation-delay: 22ms;
+  }
+
+  .custom-dropdown-option:nth-child(3) {
+    animation-delay: 44ms;
+  }
+
+  .custom-dropdown-option:nth-child(4) {
+    animation-delay: 66ms;
+  }
+
+  .custom-dropdown-option:nth-child(n + 5) {
+    animation-delay: 88ms;
+  }
+
+  .scrim {
+    animation: dealio-scrim-in 180ms ease-out backwards;
+  }
+
+  .dialog,
+  .auth-dialog,
+  .preview-modal,
+  .search-overlay {
+    animation: dealio-dialog-in 360ms var(--motion-spring) backwards;
+  }
+
+  .toast {
+    animation: dealio-toast-in 420ms var(--motion-spring) backwards;
+  }
+
+  .compare-tray {
+    animation: dealio-tray-in 420ms var(--motion-spring) backwards;
+  }
+
+  .compare-tray-item {
+    animation: dealio-pop-in 320ms var(--motion-spring-soft) backwards;
+  }
+
+  /* -------------------------------------------------------------------
+     7. Product detail: tabs, forecast, chart
+     ------------------------------------------------------------------- */
+
+  .product-tab[aria-selected="true"] {
+    animation: dealio-tab-stamp 320ms var(--motion-spring-soft);
+  }
+
+  .price-forecast {
+    animation: dealio-pop-in 360ms var(--motion-spring-soft) 120ms backwards;
+  }
+
+  .product-history-section .chart-series {
+    animation: dealio-chart-draw 720ms var(--motion-snap) 140ms backwards;
+  }
+
+  html[dir="rtl"] .product-history-section .chart-series {
+    animation-name: dealio-chart-draw-rtl;
+  }
+
+  @keyframes dealio-chart-draw-rtl {
+    0% {
+      clip-path: inset(0 0 0 100%);
+      opacity: 0.4;
+    }
+    100% {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+  }
+
+  .product-history-section .chart-point {
+    animation: dealio-point-pop 360ms var(--motion-spring-soft) backwards;
+  }
+
+  .product-history-section .chart-point:nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .product-history-section .chart-point:nth-child(3) {
+    animation-delay: 80ms;
+  }
+
+  .product-history-section .chart-point:nth-child(4) {
+    animation-delay: 120ms;
+  }
+
+  .product-history-section .chart-point:nth-child(n + 5) {
+    animation-delay: 160ms;
+  }
+
+  /* -------------------------------------------------------------------
+     8. Paper details: notes, empty states
+     ------------------------------------------------------------------- */
+
+  .comic-note {
+    animation: dealio-note-tilt 340ms var(--motion-spring-soft) backwards;
+  }
+
+  .empty-state .glyph,
+  .empty-ring .glyph {
+    animation: dealio-idle-float 4.2s ease-in-out infinite;
+  }
+
+  /* -------------------------------------------------------------------
+     9. Ink tap
+     ------------------------------------------------------------------- */
+
+  .ink-tap {
+    position: fixed;
+    z-index: 80;
+    top: 0;
+    left: 0;
+    inline-size: var(--ink-size, 44px);
+    block-size: var(--ink-size, 44px);
+    margin-block-start: calc(var(--ink-size, 44px) / -2);
+    margin-inline-start: calc(var(--ink-size, 44px) / -2);
+    border: 2px solid var(--text);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    translate: var(--ink-x, 0) var(--ink-y, 0);
+    animation: dealio-ink-tap 460ms cubic-bezier(0.16, 0.8, 0.3, 1) forwards;
+  }
+
+  .ink-tap::after {
+    position: absolute;
+    inset: 42%;
+    border-radius: 50%;
+    background: var(--text);
+    opacity: 0.45;
+    content: "";
+  }
+}
