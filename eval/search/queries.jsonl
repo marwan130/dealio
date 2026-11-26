@@ -1,0 +1,40 @@
+{"id":"q01","query":"noise cancelling headphones","expect":["a01","a04","a03","a02","a05"],"expectFilters":{"category":"Audio"}}
+{"id":"q02","query":"wireless earbuds","expect":["a02","a03","a10"],"expectFilters":{"category":"Audio"}}
+{"id":"q03","query":"bluetooth speaker","expect":["a07","a08","a09"],"expectFilters":{"category":"Audio"}}
+{"id":"q04","query":"apple phones","expect":["m01","m02"],"expectFilters":{"brand":"Apple","category":"Mobile Phones"}}
+{"id":"q05","query":"samsung phones","expect":["m03","m04"],"expectFilters":{"brand":"Samsung","category":"Mobile Phones"}}
+{"id":"q06","query":"gaming laptop","expect":["l07","l08"],"expectFilters":{"category":"Laptops"}}
+{"id":"q07","query":"laptop for students","expect":["l05","l06"],"expectFilters":{"category":"Laptops"}}
+{"id":"q08","query":"macbook","expect":["l01","l02"],"expectFilters":{"category":"Laptops"}}
+{"id":"q09","query":"tablet","expect":["t01","t02","t03","t04","t05","t06"],"expectFilters":{"category":"Tablets"}}
+{"id":"q10","query":"ipad","expect":["t01","t02"],"expectFilters":{"category":"Tablets"}}
+{"id":"q11","query":"smartwatch","expect":["w01","w02","w03","w05"],"expectFilters":{"category":"Wearables"}}
+{"id":"q12","query":"fitness tracker","expect":["w04","w05"],"expectFilters":{"category":"Wearables"}}
+{"id":"q13","query":"robot vacuum","expect":["h04","h05"],"expectFilters":{"category":"Home Appliances"}}
+{"id":"q14","query":"air fryer","expect":["h02"],"expectFilters":{"category":"Home Appliances"}}
+{"id":"q15","query":"coffee machine","expect":["h03"],"expectFilters":{"category":"Home Appliances"}}
+{"id":"q16","query":"electric shaver","expect":["b01"],"expectFilters":{"category":"Beauty"}}
+{"id":"q17","query":"power bank","expect":["g01"]}
+{"id":"q18","query":"portable ssd","expect":["g02"]}
+{"id":"q19","query":"mechanical keyboard","expect":["g05"]}
+{"id":"q20","query":"gaming mouse","expect":["g07","g04"]}
+{"id":"q21","query":"mesh wifi","expect":["g06"]}
+{"id":"q22","query":"webcam","expect":["g08"]}
+{"id":"q23","query":"4k tv","expect":["v01","v02","v03","v04"],"expectFilters":{"category":"TVs & Monitors"}}
+{"id":"q24","query":"oled tv","expect":["v01"],"expectFilters":{"category":"TVs & Monitors"}}
+{"id":"q25","query":"gaming monitor","expect":["v05","v06"],"expectFilters":{"category":"TVs & Monitors"}}
+{"id":"q26","query":"monitor for work","expect":["v07"],"expectFilters":{"category":"TVs & Monitors"}}
+{"id":"q27","query":"noise cancelling headphones under 12000","expect":["a02","a03","a05"],"expectFilters":{"category":"Audio","maxPrice":12000}}
+{"id":"q28","query":"laptop under 35000","expect":["l05","l06"],"expectFilters":{"category":"Laptops","maxPrice":35000}}
+{"id":"q29","query":"gaming laptop between 50000 and 60000","expect":["l08"],"expectFilters":{"category":"Laptops","minPrice":50000,"maxPrice":60000}}
+{"id":"q30","query":"samsung tablet under 30000","expect":["t03"],"expectFilters":{"brand":"Samsung","category":"Tablets","maxPrice":30000}}
+{"id":"q31","query":"phone between 40000 and 50000","expect":["m02","m06"],"expectFilters":{"category":"Mobile Phones","minPrice":40000,"maxPrice":50000}}
+{"id":"q32","query":"tv under 30000","expect":["v03"],"expectFilters":{"category":"TVs & Monitors","maxPrice":30000}}
+{"id":"q33","query":"smartwatch under 10000","expect":["w04","w05"],"expectFilters":{"category":"Wearables","maxPrice":10000}}
+{"id":"q34","query":"headphones over 15000","expect":["a01","a04"],"expectFilters":{"category":"Audio","minPrice":15000}}
+{"id":"q35","query":"vacuum under 20000","expect":["h04","h05"],"expectFilters":{"category":"Home Appliances","maxPrice":20000}}
+{"id":"q36","query":"iphone 256gb","expect":["m01"],"expectFilters":{"brand":"Apple","category":"Mobile Phones","storage":"256GB"}}
+{"id":"q37","query":"samsung 512gb","expect":["m03","t04"],"expectFilters":{"brand":"Samsung","storage":"512GB"}}
+{"id":"q38","query":"black headphones","expect":["a01","a04","a05","a06"],"expectFilters":{"category":"Audio","color":"Black"}}
+{"id":"q39","query":"white earbuds","expect":["a02","a03","a10"],"expectFilters":{"category":"Audio","color":"White"}}
+{"id":"q40","query":"budget phone","expect":["m04","m10"],"expectFilters":{"category":"Mobile Phones"}}

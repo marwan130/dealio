@@ -300,6 +300,17 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IProductAttributeExtractor, GeminiAttributeExtractor>();
         services.AddScoped<IProductAttributeService, ProductAttributeService>();
 
+        services.Configure<QueryUnderstandingOptions>(configuration.GetSection("QueryUnderstanding"));
+        services.AddHttpClient("ai-query", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(12);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Dealio/1.0 (+query understanding)");
+        });
+        services.AddScoped<INaturalQueryParser, GeminiQueryParser>();
+
+        services.Configure<NaturalSearchOptions>(configuration.GetSection("NaturalSearch"));
+        services.AddScoped<INaturalSearchService, NaturalSearchService>();
+
         services.AddSingleton<IProductDiscoveryProvider, TavilyProductDiscoveryProvider>();
         services.AddScoped<IProductDiscoveryProvider, LocalCatalogDiscoveryProvider>();
         services.AddScoped<ICurrencyConversionService, ExchangeRateConversionService>();

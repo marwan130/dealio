@@ -1,0 +1,64 @@
+{"id":"m01","name":"Apple iPhone 15 Pro Max 256GB Natural Titanium","brand":"Apple","category":"Mobile Phones","price":74999,"currency":"EGP","storage":"256GB","color":"Natural Titanium"}
+{"id":"m02","name":"Apple iPhone 15 128GB Blue","brand":"Apple","category":"Mobile Phones","price":44999,"currency":"EGP","storage":"128GB","color":"Blue"}
+{"id":"m03","name":"Samsung Galaxy S24 Ultra 12GB 512GB Titanium Gray","brand":"Samsung","category":"Mobile Phones","price":62999,"currency":"EGP","storage":"512GB","color":"Titanium Gray"}
+{"id":"m04","name":"Samsung Galaxy A55 5G 256GB Awesome Navy","brand":"Samsung","category":"Mobile Phones","price":18999,"currency":"EGP","storage":"256GB","color":"Navy"}
+{"id":"m05","name":"Google Pixel 8 Pro 128GB Obsidian","brand":"Google","category":"Mobile Phones","price":52999,"currency":"EGP","storage":"128GB","color":"Obsidian"}
+{"id":"m06","name":"OnePlus 12 16GB 512GB Flowy Emerald","brand":"OnePlus","category":"Mobile Phones","price":47999,"currency":"EGP","storage":"512GB","color":"Flowy Emerald"}
+{"id":"m07","name":"Xiaomi 14 Ultra 16GB 512GB Black","brand":"Xiaomi","category":"Mobile Phones","price":54999,"currency":"EGP","storage":"512GB","color":"Black"}
+{"id":"m08","name":"Nothing Phone 2 256GB Dark Grey","brand":"Nothing","category":"Mobile Phones","price":27999,"currency":"EGP","storage":"256GB","color":"Dark Grey"}
+{"id":"m09","name":"Honor Magic6 Pro 12GB 512GB","brand":"Honor","category":"Mobile Phones","price":39999,"currency":"EGP","storage":"512GB"}
+{"id":"m10","name":"Motorola Edge 50 Pro 256GB Black","brand":"Motorola","category":"Mobile Phones","price":24999,"currency":"EGP","storage":"256GB","color":"Black"}
+{"id":"l01","name":"Apple MacBook Air 13 M3 8GB 256GB Midnight","brand":"Apple","category":"Laptops","price":64999,"currency":"EGP","storage":"256GB","color":"Midnight"}
+{"id":"l02","name":"Apple MacBook Pro 14 M3 Pro 18GB 512GB","brand":"Apple","category":"Laptops","price":109999,"currency":"EGP","storage":"512GB"}
+{"id":"l03","name":"Dell XPS 13 9340 Ultra 7 16GB 512GB Platinum","brand":"Dell","category":"Laptops","price":84999,"currency":"EGP","storage":"512GB","color":"Platinum"}
+{"id":"l04","name":"Lenovo ThinkPad X1 Carbon Gen 12 32GB 1TB Black","brand":"Lenovo","category":"Laptops","price":99999,"currency":"EGP","storage":"1TB","color":"Black"}
+{"id":"l05","name":"Lenovo IdeaPad Slim 5 Ryzen 7 16GB 512GB","brand":"Lenovo","category":"Laptops","price":32999,"currency":"EGP","storage":"512GB"}
+{"id":"l06","name":"Acer Aspire 5 i5-1235U 8GB 512GB Silver","brand":"Acer","category":"Laptops","price":22999,"currency":"EGP","storage":"512GB","color":"Silver"}
+{"id":"l07","name":"ASUS ROG Strix G16 RTX 4060 16GB 512GB Eclipse Gray","brand":"ASUS","category":"Laptops","price":69999,"currency":"EGP","storage":"512GB","color":"Eclipse Gray"}
+{"id":"l08","name":"MSI Katana 15 RTX 4050 16GB 1TB","brand":"MSI","category":"Laptops","price":54999,"currency":"EGP","storage":"1TB"}
+{"id":"l09","name":"Microsoft Surface Laptop 6 13.5 Ultra 5 16GB 512GB Platinum","brand":"Microsoft","category":"Laptops","price":78999,"currency":"EGP","storage":"512GB","color":"Platinum"}
+{"id":"l10","name":"HP Spectre x360 14 16GB 1TB Nightfall Black","brand":"HP","category":"Laptops","price":91999,"currency":"EGP","storage":"1TB","color":"Nightfall Black"}
+{"id":"t01","name":"Apple iPad Air 11-inch M2 128GB Space Gray","brand":"Apple","category":"Tablets","price":34999,"currency":"EGP","storage":"128GB","color":"Space Gray"}
+{"id":"t02","name":"Apple iPad Pro 13-inch M4 256GB Silver","brand":"Apple","category":"Tablets","price":64999,"currency":"EGP","storage":"256GB","color":"Silver"}
+{"id":"t03","name":"Samsung Galaxy Tab S9 FE 128GB Gray","brand":"Samsung","category":"Tablets","price":24999,"currency":"EGP","storage":"128GB","color":"Gray"}
+{"id":"t04","name":"Samsung Galaxy Tab S9 Ultra 12GB 512GB Graphite","brand":"Samsung","category":"Tablets","price":52999,"currency":"EGP","storage":"512GB","color":"Graphite"}
+{"id":"t05","name":"Huawei MatePad 11.5 128GB","brand":"Huawei","category":"Tablets","price":15999,"currency":"EGP","storage":"128GB"}
+{"id":"t06","name":"Microsoft Surface Pro 10 13-inch Ultra 5 256GB Platinum","brand":"Microsoft","category":"Tablets","price":57999,"currency":"EGP","storage":"256GB","color":"Platinum"}
+{"id":"a01","name":"Sony WH-1000XM5 Wireless Noise Cancelling Headphones Black","brand":"Sony","category":"Audio","price":15999,"currency":"EGP","color":"Black"}
+{"id":"a02","name":"Apple AirPods Pro 2 USB-C White","brand":"Apple","category":"Audio","price":11999,"currency":"EGP","color":"White"}
+{"id":"a03","name":"Apple AirPods 4 ANC White","brand":"Apple","category":"Audio","price":9499,"currency":"EGP","color":"White"}
+{"id":"a04","name":"Bose QuietComfort Ultra Headphones Black","brand":"Bose","category":"Audio","price":18999,"currency":"EGP","color":"Black"}
+{"id":"a05","name":"Beats Studio Pro Black","brand":"Beats","category":"Audio","price":10999,"currency":"EGP","color":"Black"}
+{"id":"a06","name":"Anker Soundcore Life Q30 Black","brand":"Anker","category":"Audio","price":3499,"currency":"EGP","color":"Black"}
+{"id":"a07","name":"JBL Charge 5 Portable Speaker Black","brand":"JBL","category":"Audio","price":6499,"currency":"EGP","color":"Black"}
+{"id":"a08","name":"Marshall Emberton II Bluetooth Speaker Black","brand":"Marshall","category":"Audio","price":5499,"currency":"EGP","color":"Black"}
+{"id":"a09","name":"Sonos One SL Smart Speaker White","brand":"Sonos","category":"Audio","price":8999,"currency":"EGP","color":"White"}
+{"id":"a10","name":"Samsung Galaxy Buds3 Pro White","brand":"Samsung","category":"Audio","price":7999,"currency":"EGP","color":"White"}
+{"id":"v01","name":"LG C3 55-inch OLED evo 4K TV","brand":"LG","category":"TVs & Monitors","price":74999,"currency":"EGP"}
+{"id":"v02","name":"Samsung QN90C 65-inch Neo QLED 4K TV","brand":"Samsung","category":"TVs & Monitors","price":89999,"currency":"EGP"}
+{"id":"v03","name":"TCL 55C745 55-inch QLED 4K TV","brand":"TCL","category":"TVs & Monitors","price":28999,"currency":"EGP"}
+{"id":"v04","name":"Hisense 65U7K 65-inch Mini-LED 4K TV","brand":"Hisense","category":"TVs & Monitors","price":32999,"currency":"EGP"}
+{"id":"v05","name":"LG UltraGear 27GP850 27-inch QHD 165Hz Gaming Monitor","brand":"LG","category":"TVs & Monitors","price":17999,"currency":"EGP","color":"Black"}
+{"id":"v06","name":"Samsung Odyssey G7 32-inch 240Hz Gaming Monitor","brand":"Samsung","category":"TVs & Monitors","price":24999,"currency":"EGP"}
+{"id":"v07","name":"Dell UltraSharp U2723QE 27-inch 4K USB-C Monitor","brand":"Dell","category":"TVs & Monitors","price":21999,"currency":"EGP"}
+{"id":"w01","name":"Apple Watch Series 9 45mm GPS Midnight","brand":"Apple","category":"Wearables","price":18999,"currency":"EGP","color":"Midnight"}
+{"id":"w02","name":"Samsung Galaxy Watch 6 44mm Graphite","brand":"Samsung","category":"Wearables","price":11999,"currency":"EGP","color":"Graphite"}
+{"id":"w03","name":"Garmin Forerunner 265 GPS Watch Black","brand":"Garmin","category":"Wearables","price":17999,"currency":"EGP","color":"Black"}
+{"id":"w04","name":"Fitbit Charge 6 Fitness Tracker Black","brand":"Fitbit","category":"Wearables","price":6499,"currency":"EGP","color":"Black"}
+{"id":"w05","name":"Amazfit GTR 4 Smart Watch Black","brand":"Amazfit","category":"Wearables","price":7999,"currency":"EGP","color":"Black"}
+{"id":"h01","name":"Dyson V15 Detect Absolute Cordless Vacuum","brand":"Dyson","category":"Home Appliances","price":32999,"currency":"EGP"}
+{"id":"h02","name":"Philips Airfryer XXL HD9860 Air Fryer Black","brand":"Philips","category":"Home Appliances","price":9999,"currency":"EGP","color":"Black"}
+{"id":"h03","name":"Nespresso Vertuo Next Coffee Machine Black","brand":"Nespresso","category":"Home Appliances","price":8499,"currency":"EGP","color":"Black"}
+{"id":"h04","name":"Xiaomi Robot Vacuum S10 White","brand":"Xiaomi","category":"Home Appliances","price":12999,"currency":"EGP","color":"White"}
+{"id":"h05","name":"Roborock Q7 Max Robot Vacuum Black","brand":"Roborock","category":"Home Appliances","price":15999,"currency":"EGP","color":"Black"}
+{"id":"b01","name":"Braun Series 9 Pro 9465cc Electric Shaver Silver","brand":"Braun","category":"Beauty","price":14999,"currency":"EGP","color":"Silver"}
+{"id":"b02","name":"Oral-B iO9 Electric Toothbrush Black","brand":"Oral-B","category":"Beauty","price":8999,"currency":"EGP","color":"Black"}
+{"id":"b03","name":"Dyson Airwrap Multi-Styler Complete Long","brand":"Dyson","category":"Beauty","price":26999,"currency":"EGP"}
+{"id":"g01","name":"Anker 737 Power Bank 24000mAh 140W Black","brand":"Anker","category":"General","price":3999,"currency":"EGP","color":"Black"}
+{"id":"g02","name":"Samsung T7 Shield 2TB Portable SSD Black","brand":"Samsung","category":"General","price":7999,"currency":"EGP","storage":"2TB","color":"Black"}
+{"id":"g03","name":"SanDisk Extreme Pro 128GB SDXC Memory Card","brand":"SanDisk","category":"General","price":1899,"currency":"EGP","storage":"128GB"}
+{"id":"g04","name":"Logitech MX Master 3S Wireless Mouse Graphite","brand":"Logitech","category":"General","price":4299,"currency":"EGP","color":"Graphite"}
+{"id":"g05","name":"Keychron K3 Pro Wireless Mechanical Keyboard","brand":"Keychron","category":"General","price":4999,"currency":"EGP"}
+{"id":"g06","name":"TP-Link Deco X50 Mesh WiFi 6 3-Pack White","brand":"TP-Link","category":"General","price":8999,"currency":"EGP","color":"White"}
+{"id":"g07","name":"Razer DeathAdder V3 Pro Gaming Mouse White","brand":"Razer","category":"General","price":6499,"currency":"EGP","color":"White"}
+{"id":"g08","name":"Logitech C920 HD Pro Webcam","brand":"Logitech","category":"General","price":2499,"currency":"EGP"}

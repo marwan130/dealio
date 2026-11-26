@@ -1,0 +1,1578 @@
+{
+  "generated_at_utc": "2026-11-25T18:24:27Z",
+  "api": "http://127.0.0.1:5001",
+  "limit": 10,
+  "summary": {
+    "queries": 40,
+    "top1_accuracy": 0.9,
+    "hit_at_5": 0.975,
+    "precision_at_5": 0.7,
+    "recall_at_5": 0.9325,
+    "mrr": 0.9333,
+    "filter_field_accuracy": {
+      "brand": 1.0,
+      "category": 1.0,
+      "color": 1.0,
+      "maxPrice": 1.0,
+      "minPrice": 1.0,
+      "storage": 1.0
+    },
+    "all_filters_exact": 1.0,
+    "queries_with_expected_filters": 34,
+    "parser_mix": {
+      "gemini": 25,
+      "heuristic": 15
+    },
+    "source_mix": {
+      "vector": 40
+    },
+    "relaxed_queries": 1,
+    "client_throttled_responses": 0
+  },
+  "latency": {
+    "cold_wall_ms": {
+      "p50": 1281.0,
+      "p95": 2756.8
+    },
+    "retrieval_ms": {
+      "p50": 4.0,
+      "p95": 13
+    },
+    "warm_wall_ms": {
+      "p50": 11.6,
+      "p95": 21.1
+    }
+  },
+  "queries": [
+    {
+      "id": "q01",
+      "query": "noise cancelling headphones",
+      "returned": [
+        "a01",
+        "a04",
+        "a03",
+        "?",
+        "a05",
+        "?",
+        "a06",
+        "a02",
+        "a10"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.8,
+      "recall5": 0.8,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Audio",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "noise cancelling headphones",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 2177.4,
+      "warm_ms": 30.2,
+      "cold_took_ms": 2175,
+      "parse_ms": 1449,
+      "embedding_ms": 515,
+      "retrieval_ms": 141
+    },
+    {
+      "id": "q02",
+      "query": "wireless earbuds",
+      "returned": [
+        "?",
+        "a10",
+        "a03",
+        "?",
+        "a02",
+        "a05",
+        "a04",
+        "a01",
+        "a08",
+        "a06",
+        "a09"
+      ],
+      "top1": false,
+      "hit5": true,
+      "precision5": 0.6,
+      "recall5": 1.0,
+      "mrr": 0.5,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Audio",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "wireless earbuds",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1045.2,
+      "warm_ms": 13.1,
+      "cold_took_ms": 1084,
+      "parse_ms": 750,
+      "embedding_ms": 320,
+      "retrieval_ms": 5
+    },
+    {
+      "id": "q03",
+      "query": "bluetooth speaker",
+      "returned": [
+        "a08",
+        "a07",
+        "a09",
+        "?",
+        "a05",
+        "?",
+        "a10",
+        "a06"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.6,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Audio",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "bluetooth speaker",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1987.4,
+      "warm_ms": 11.1,
+      "cold_took_ms": 2072,
+      "parse_ms": 1745,
+      "embedding_ms": 315,
+      "retrieval_ms": 4
+    },
+    {
+      "id": "q04",
+      "query": "apple phones",
+      "returned": [
+        "m02",
+        "m01"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": "Apple",
+        "category": "Mobile Phones",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "apple phones",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "brand": true,
+        "category": true
+      },
+      "cold_ms": 1449.1,
+      "warm_ms": 13.3,
+      "cold_took_ms": 1509,
+      "parse_ms": 1178,
+      "embedding_ms": 309,
+      "retrieval_ms": 14
+    },
+    {
+      "id": "q05",
+      "query": "samsung phones",
+      "returned": [
+        "m03",
+        "m04"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": "Samsung",
+        "category": "Mobile Phones",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "phones",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "brand": true,
+        "category": true
+      },
+      "cold_ms": 1237.5,
+      "warm_ms": 11.3,
+      "cold_took_ms": 1289,
+      "parse_ms": 964,
+      "embedding_ms": 314,
+      "retrieval_ms": 4
+    },
+    {
+      "id": "q06",
+      "query": "gaming laptop",
+      "returned": [
+        "l08",
+        "l05",
+        "l07",
+        "l02",
+        "l03",
+        "l06",
+        "l09",
+        "l10",
+        "l04"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.4,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Laptops",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "gaming laptop",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 2708.3,
+      "warm_ms": 19.7,
+      "cold_took_ms": 2825,
+      "parse_ms": 2505,
+      "embedding_ms": 308,
+      "retrieval_ms": 4
+    },
+    {
+      "id": "q07",
+      "query": "laptop for students",
+      "returned": [
+        "l05",
+        "l08",
+        "l09",
+        "l02",
+        "l01",
+        "l04",
+        "l06",
+        "l03",
+        "l10",
+        "l07"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.2,
+      "recall5": 0.5,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Laptops",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "laptop for students",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1257.8,
+      "warm_ms": 9.6,
+      "cold_took_ms": 1310,
+      "parse_ms": 873,
+      "embedding_ms": 314,
+      "retrieval_ms": 3
+    },
+    {
+      "id": "q08",
+      "query": "macbook",
+      "returned": [
+        "l02",
+        "l01"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": "Apple",
+        "category": "Laptops",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "macbook",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1837.5,
+      "warm_ms": 10.7,
+      "cold_took_ms": 1916,
+      "parse_ms": 1446,
+      "embedding_ms": 323,
+      "retrieval_ms": 3
+    },
+    {
+      "id": "q09",
+      "query": "tablet",
+      "returned": [
+        "t04",
+        "t06",
+        "t03",
+        "t05",
+        "t02",
+        "t01",
+        "g08",
+        "g06",
+        "l02"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 0.8333,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Tablets",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "tablet",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1595.6,
+      "warm_ms": 10.4,
+      "cold_took_ms": 1664,
+      "parse_ms": 1177,
+      "embedding_ms": 321,
+      "retrieval_ms": 7
+    },
+    {
+      "id": "q10",
+      "query": "ipad",
+      "returned": [
+        "t02",
+        "t01",
+        "a03",
+        "a02"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.5,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": "Apple",
+        "category": "Tablets",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "ipad",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1330.5,
+      "warm_ms": 10.1,
+      "cold_took_ms": 1387,
+      "parse_ms": 625,
+      "embedding_ms": 748,
+      "retrieval_ms": 9
+    },
+    {
+      "id": "q11",
+      "query": "smartwatch",
+      "returned": [
+        "w05",
+        "w01",
+        "w02",
+        "w03",
+        "w04"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.8,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Wearables",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "smartwatch",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1194.5,
+      "warm_ms": 9.6,
+      "cold_took_ms": 1245,
+      "parse_ms": 837,
+      "embedding_ms": 314,
+      "retrieval_ms": 3
+    },
+    {
+      "id": "q12",
+      "query": "fitness tracker",
+      "returned": [
+        "w04",
+        "w05",
+        "w03",
+        "w02",
+        "w01"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.4,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Wearables",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "fitness tracker",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 2017.8,
+      "warm_ms": 10.2,
+      "cold_took_ms": 2104,
+      "parse_ms": 1658,
+      "embedding_ms": 311,
+      "retrieval_ms": 3
+    },
+    {
+      "id": "q13",
+      "query": "robot vacuum",
+      "returned": [
+        "h05",
+        "h04",
+        "h01"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.6667,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Home Appliances",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "robot vacuum",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1792.7,
+      "warm_ms": 12.0,
+      "cold_took_ms": 1869,
+      "parse_ms": 1366,
+      "embedding_ms": 306,
+      "retrieval_ms": 3
+    },
+    {
+      "id": "q14",
+      "query": "air fryer",
+      "returned": [
+        "h02"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Home Appliances",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "air fryer",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 2833.2,
+      "warm_ms": 32.0,
+      "cold_took_ms": 2957,
+      "parse_ms": 2502,
+      "embedding_ms": 321,
+      "retrieval_ms": 4
+    },
+    {
+      "id": "q15",
+      "query": "coffee machine",
+      "returned": [
+        "h03"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Home Appliances",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "coffee machine",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1584.5,
+      "warm_ms": 10.0,
+      "cold_took_ms": 1653,
+      "parse_ms": 1269,
+      "embedding_ms": 316,
+      "retrieval_ms": 3
+    },
+    {
+      "id": "q16",
+      "query": "electric shaver",
+      "returned": [
+        "b01",
+        "b02",
+        "b03"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.3333,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Beauty",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "electric shaver",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1144.6,
+      "warm_ms": 9.1,
+      "cold_took_ms": 1193,
+      "parse_ms": 775,
+      "embedding_ms": 318,
+      "retrieval_ms": 4
+    },
+    {
+      "id": "q17",
+      "query": "power bank",
+      "returned": [
+        "g01",
+        "g02"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.5,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "General",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "power bank",
+        "hasHardFilters": true
+      },
+      "filter_checks": {},
+      "cold_ms": 1419.3,
+      "warm_ms": 9.2,
+      "cold_took_ms": 1483,
+      "parse_ms": 1142,
+      "embedding_ms": 333,
+      "retrieval_ms": 3
+    },
+    {
+      "id": "q18",
+      "query": "portable ssd",
+      "returned": [
+        "g02",
+        "g03"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.5,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "General",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "portable ssd",
+        "hasHardFilters": true
+      },
+      "filter_checks": {},
+      "cold_ms": 1980.9,
+      "warm_ms": 9.0,
+      "cold_took_ms": 2071,
+      "parse_ms": 1718,
+      "embedding_ms": 343,
+      "retrieval_ms": 3
+    },
+    {
+      "id": "q19",
+      "query": "mechanical keyboard",
+      "returned": [
+        "g05",
+        "g04",
+        "g08",
+        "g07",
+        "v06"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.2,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": null,
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "mechanical keyboard",
+        "hasHardFilters": false
+      },
+      "filter_checks": {},
+      "cold_ms": 446.9,
+      "warm_ms": 8.2,
+      "cold_took_ms": 465,
+      "parse_ms": 141,
+      "embedding_ms": 315,
+      "retrieval_ms": 4
+    },
+    {
+      "id": "q20",
+      "query": "gaming mouse",
+      "returned": [
+        "g07",
+        "g04",
+        "v06",
+        "g08",
+        "g05",
+        "v05"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.4,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": null,
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "gaming mouse",
+        "hasHardFilters": false
+      },
+      "filter_checks": {},
+      "cold_ms": 425.5,
+      "warm_ms": 12.2,
+      "cold_took_ms": 442,
+      "parse_ms": 112,
+      "embedding_ms": 323,
+      "retrieval_ms": 3
+    },
+    {
+      "id": "q21",
+      "query": "mesh wifi",
+      "returned": [
+        "g06",
+        "l01"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.5,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": null,
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "mesh wifi",
+        "hasHardFilters": false
+      },
+      "filter_checks": {},
+      "cold_ms": 442.7,
+      "warm_ms": 8.1,
+      "cold_took_ms": 459,
+      "parse_ms": 121,
+      "embedding_ms": 328,
+      "retrieval_ms": 4
+    },
+    {
+      "id": "q22",
+      "query": "webcam",
+      "returned": [
+        "g08"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": true,
+      "filters": {
+        "brand": null,
+        "category": "TVs & Monitors",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "webcam",
+        "hasHardFilters": true
+      },
+      "filter_checks": {},
+      "cold_ms": 1468.0,
+      "warm_ms": 21.1,
+      "cold_took_ms": 1530,
+      "parse_ms": 1188,
+      "embedding_ms": 331,
+      "retrieval_ms": 5
+    },
+    {
+      "id": "q23",
+      "query": "4k tv",
+      "returned": [
+        "v04",
+        "v02",
+        "v01",
+        "v03",
+        "v07",
+        "v06",
+        "v05"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.8,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "TVs & Monitors",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "4k tv",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 450.2,
+      "warm_ms": 12.7,
+      "cold_took_ms": 466,
+      "parse_ms": 128,
+      "embedding_ms": 315,
+      "retrieval_ms": 6
+    },
+    {
+      "id": "q24",
+      "query": "oled tv",
+      "returned": [
+        "v01",
+        "v02",
+        "v03",
+        "v04",
+        "v06",
+        "v07",
+        "v05"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.2,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "TVs & Monitors",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "oled tv",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1100.3,
+      "warm_ms": 11.2,
+      "cold_took_ms": 1145,
+      "parse_ms": 737,
+      "embedding_ms": 315,
+      "retrieval_ms": 3
+    },
+    {
+      "id": "q25",
+      "query": "gaming monitor",
+      "returned": [
+        "v05",
+        "v06",
+        "v01",
+        "v07",
+        "v03",
+        "v04",
+        "v02"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.4,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "TVs & Monitors",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "gaming monitor",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1259.2,
+      "warm_ms": 12.4,
+      "cold_took_ms": 1312,
+      "parse_ms": 976,
+      "embedding_ms": 305,
+      "retrieval_ms": 3
+    },
+    {
+      "id": "q26",
+      "query": "monitor for work",
+      "returned": [
+        "v05",
+        "v07",
+        "v06",
+        "v01",
+        "v04",
+        "v02",
+        "v03"
+      ],
+      "top1": false,
+      "hit5": true,
+      "precision5": 0.2,
+      "recall5": 1.0,
+      "mrr": 0.5,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "TVs & Monitors",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "monitor for work",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 1139.3,
+      "warm_ms": 10.6,
+      "cold_took_ms": 1187,
+      "parse_ms": 797,
+      "embedding_ms": 331,
+      "retrieval_ms": 4
+    },
+    {
+      "id": "q27",
+      "query": "noise cancelling headphones under 12000",
+      "returned": [
+        "?",
+        "a06",
+        "a05",
+        "a03",
+        "a10",
+        "?"
+      ],
+      "top1": false,
+      "hit5": true,
+      "precision5": 0.4,
+      "recall5": 0.6667,
+      "mrr": 0.3333,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Audio",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": 12000,
+        "keyPhrase": "noise cancelling headphones under 12000",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true,
+        "maxPrice": true
+      },
+      "cold_ms": 2787.0,
+      "warm_ms": 9.5,
+      "cold_took_ms": 2906,
+      "parse_ms": 2504,
+      "embedding_ms": 360,
+      "retrieval_ms": 11
+    },
+    {
+      "id": "q28",
+      "query": "laptop under 35000",
+      "returned": [
+        "l05",
+        "l06"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Laptops",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": 35000,
+        "keyPhrase": "laptop",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true,
+        "maxPrice": true
+      },
+      "cold_ms": 1271.0,
+      "warm_ms": 11.6,
+      "cold_took_ms": 1324,
+      "parse_ms": 968,
+      "embedding_ms": 330,
+      "retrieval_ms": 4
+    },
+    {
+      "id": "q29",
+      "query": "gaming laptop between 50000 and 60000",
+      "returned": [
+        "l08"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Laptops",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": 50000.0,
+        "maxPrice": 60000.0,
+        "keyPhrase": "gaming laptop",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true,
+        "minPrice": true,
+        "maxPrice": true
+      },
+      "cold_ms": 1054.8,
+      "warm_ms": 18.1,
+      "cold_took_ms": 1099,
+      "parse_ms": 1072,
+      "embedding_ms": 0,
+      "retrieval_ms": 12
+    },
+    {
+      "id": "q30",
+      "query": "samsung tablet under 30000",
+      "returned": [
+        "t03"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": "Samsung",
+        "category": "Tablets",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": 30000,
+        "keyPhrase": "tablet",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "brand": true,
+        "category": true,
+        "maxPrice": true
+      },
+      "cold_ms": 759.4,
+      "warm_ms": 13.4,
+      "cold_took_ms": 789,
+      "parse_ms": 766,
+      "embedding_ms": 0,
+      "retrieval_ms": 12
+    },
+    {
+      "id": "q31",
+      "query": "phone between 40000 and 50000",
+      "returned": [
+        "m02"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 0.5,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Mobile Phones",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": 40000,
+        "maxPrice": 50000,
+        "keyPhrase": "phone",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true,
+        "minPrice": true,
+        "maxPrice": true
+      },
+      "cold_ms": 1548.2,
+      "warm_ms": 13.3,
+      "cold_took_ms": 1615,
+      "parse_ms": 957,
+      "embedding_ms": 381,
+      "retrieval_ms": 5
+    },
+    {
+      "id": "q32",
+      "query": "tv under 30000",
+      "returned": [
+        "v03"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "TVs & Monitors",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": 30000,
+        "keyPhrase": "tv",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true,
+        "maxPrice": true
+      },
+      "cold_ms": 1192.4,
+      "warm_ms": 14.3,
+      "cold_took_ms": 1243,
+      "parse_ms": 832,
+      "embedding_ms": 394,
+      "retrieval_ms": 5
+    },
+    {
+      "id": "q33",
+      "query": "smartwatch under 10000",
+      "returned": [
+        "w05",
+        "w04"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Wearables",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": 10000,
+        "keyPhrase": "smartwatch",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true,
+        "maxPrice": true
+      },
+      "cold_ms": 937.5,
+      "warm_ms": 9.6,
+      "cold_took_ms": 976,
+      "parse_ms": 900,
+      "embedding_ms": 0,
+      "retrieval_ms": 6
+    },
+    {
+      "id": "q34",
+      "query": "headphones over 15000",
+      "returned": [
+        "a04",
+        "a01"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Audio",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": 15000,
+        "maxPrice": null,
+        "keyPhrase": "headphones over 15000",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true,
+        "minPrice": true
+      },
+      "cold_ms": 2756.8,
+      "warm_ms": 13.1,
+      "cold_took_ms": 2876,
+      "parse_ms": 2500,
+      "embedding_ms": 324,
+      "retrieval_ms": 10
+    },
+    {
+      "id": "q35",
+      "query": "vacuum under 20000",
+      "returned": [
+        "h05",
+        "h04"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Home Appliances",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": 20000,
+        "keyPhrase": "vacuum",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true,
+        "maxPrice": true
+      },
+      "cold_ms": 1627.1,
+      "warm_ms": 13.4,
+      "cold_took_ms": 1696,
+      "parse_ms": 1279,
+      "embedding_ms": 341,
+      "retrieval_ms": 6
+    },
+    {
+      "id": "q36",
+      "query": "iphone 256gb",
+      "returned": [
+        "m01"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": "Apple",
+        "category": "Mobile Phones",
+        "storage": "256GB",
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "iphone 256gb",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "brand": true,
+        "category": true,
+        "storage": true
+      },
+      "cold_ms": 2602.5,
+      "warm_ms": 11.8,
+      "cold_took_ms": 2715,
+      "parse_ms": 2384,
+      "embedding_ms": 310,
+      "retrieval_ms": 13
+    },
+    {
+      "id": "q37",
+      "query": "samsung 512gb",
+      "returned": [
+        "t04",
+        "m03"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": "Samsung",
+        "category": null,
+        "storage": "512GB",
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "samsung 512gb",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "brand": true,
+        "storage": true
+      },
+      "cold_ms": 1060.1,
+      "warm_ms": 9.4,
+      "cold_took_ms": 1103,
+      "parse_ms": 779,
+      "embedding_ms": 304,
+      "retrieval_ms": 11
+    },
+    {
+      "id": "q38",
+      "query": "black headphones",
+      "returned": [
+        "a04",
+        "a05",
+        "a06",
+        "a01"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 1.0,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Audio",
+        "storage": null,
+        "color": "black",
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "headphones",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true,
+        "color": true
+      },
+      "cold_ms": 1291.1,
+      "warm_ms": 11.8,
+      "cold_took_ms": 1345,
+      "parse_ms": 971,
+      "embedding_ms": 327,
+      "retrieval_ms": 13
+    },
+    {
+      "id": "q39",
+      "query": "white earbuds",
+      "returned": [
+        "a10",
+        "?",
+        "a03",
+        "a02",
+        "a09"
+      ],
+      "top1": true,
+      "hit5": true,
+      "precision5": 0.6,
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "parser": "gemini",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Audio",
+        "storage": null,
+        "color": "white",
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "earbuds",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true,
+        "color": true
+      },
+      "cold_ms": 1232.6,
+      "warm_ms": 11.7,
+      "cold_took_ms": 1283,
+      "parse_ms": 857,
+      "embedding_ms": 306,
+      "retrieval_ms": 5
+    },
+    {
+      "id": "q40",
+      "query": "budget phone",
+      "returned": [
+        "m02",
+        "m08",
+        "m09"
+      ],
+      "top1": false,
+      "hit5": false,
+      "precision5": 0.0,
+      "recall5": 0.0,
+      "mrr": 0.0,
+      "parser": "heuristic",
+      "source": "vector",
+      "relaxed": false,
+      "filters": {
+        "brand": null,
+        "category": "Mobile Phones",
+        "storage": null,
+        "color": null,
+        "condition": null,
+        "minPrice": null,
+        "maxPrice": null,
+        "keyPhrase": "budget phone",
+        "hasHardFilters": true
+      },
+      "filter_checks": {
+        "category": true
+      },
+      "cold_ms": 496.5,
+      "warm_ms": 16.3,
+      "cold_took_ms": 516,
+      "parse_ms": 118,
+      "embedding_ms": 303,
+      "retrieval_ms": 4
+    }
+  ]
+}

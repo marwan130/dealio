@@ -157,6 +157,57 @@ export function DiscoverPage({
             priceMin = priceMax = null;
           }
         }
+        // Catalog-first natural-language search. The endpoint parses the
+        // query, ranks the stored catalog with pgvector and answers in
+        // milliseconds once its caches are warm. When the catalog has no
+        // match (or the AI features are off) the live store discovery below
+        // still runs, so this is a fast path, not a replacement.
+        if (!Ne && de === 0) {
+          try {
+            const nl = new URLSearchParams({
+              q: h.trim(),
+              limit: "24",
+              ...(re.current && re.current !== "relevance"
+                ? { sortBy: re.current }
+                : {}),
+              ...(x ? { market: x } : {}),
+              ...(f ? { categoryId: f } : {}),
+            });
+            priceMin != null && nl.set("minPrice", String(priceMin));
+            priceMax != null && nl.set("maxPrice", String(priceMax));
+            const nlData = await apiFetch(`/v1/products/natural-search?${nl}`);
+            // A newer search owns the state now (typing, filter change, or
+            // unmount). Starting the SSE fallback here would overwrite it.
+            if (Ce !== z.current) return;
+            const nlCards = (nlData?.content || []).map((item) => ({
+              productId: item.productId,
+              name: item.name,
+              brand: item.brand,
+              price: item.lowestPrice,
+              currency: item.currency || item.currencyCode,
+              storeName: o.dashFeedStores(item.storeCount || 1),
+              imageUrl: item.primaryImage,
+              // The server already scoped this result set to the selected
+              // market; the client-side market filter must not drop it again.
+              natural: true,
+            }));
+            if (nlCards.length > 0) {
+              (Y(nlCards),
+                se(false),
+                O(0),
+                (visibleCandidateCount.current = nlCards.length),
+                (loadMoreInFlight.current = false),
+                le(false));
+              return;
+            }
+          } catch (error) {
+            if (Ce !== z.current) return;
+            console.warn(
+              "Natural search unavailable, falling back to live store discovery",
+              error,
+            );
+          }
+        }
         const ht = `dealio-search:v6:${h.trim().toLowerCase()}:${x || "all"}:${f || "all"}:${W ?? ""}:${F ?? ""}:${re.current}:${de}:${displayCurrency || ""}`,
           Dt = sessionStorage.getItem(ht);
         (Dt && Be.set("sessionId", Dt), _.current?.close());
@@ -351,7 +402,7 @@ export function DiscoverPage({
       );
     }, [o]));
   const pe = useMemo(() => {
-      let h = x ? A.filter((F) => F.marketCode === x) : A;
+      let h = x ? A.filter((F) => F.natural || F.marketCode === x) : A;
       if (he == null && T == null) return h;
       const shown = (F) => {
         if (F.price == null || F.price <= 0) return false;
@@ -641,17 +692,21 @@ export function DiscoverPage({
                                           ? o.discoverCompared
                                           : o.discoverCompare,
                                       }),
-                                    jsxs("a", {
-                                      className: "quiet-link",
-                                      href: h.productUrl,
-                                      target: "_blank",
-                                      rel: "noreferrer",
-                                      children: [
-                                        o.discoverStore,
-                                        " ",
-                                        jsx(Icon, { name: "external" }),
-                                      ],
-                                    }),
+                                    // Natural-search cards come from the
+                                    // catalog and have no marketplace URL; a
+                                    // link with no href is a dead control.
+                                    h.productUrl &&
+                                      jsxs("a", {
+                                        className: "quiet-link",
+                                        href: h.productUrl,
+                                        target: "_blank",
+                                        rel: "noreferrer",
+                                        children: [
+                                          o.discoverStore,
+                                          " ",
+                                          jsx(Icon, { name: "external" }),
+                                        ],
+                                      }),
                                   ],
                                 }),
                               ],
