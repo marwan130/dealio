@@ -20,7 +20,7 @@ public class JwtTokenServiceTests
     public JwtTokenServiceTests()
     {
         _configMock = new Mock<IConfiguration>();
-        _configMock.Setup(c => c["Jwt:Secret"]).Returns("AILqgTyeEND5qNdLIQOiWOjvJrJPCGQzgxvs0vYn0zxSZSByXZ7G5CHk+mVbQxsBc+Pz38NF8FR07CiDXDUptQ==");
+        _configMock.Setup(c => c["Jwt:Secret"]).Returns("test-only-jwt-signing-key-not-used-anywhere-real-0123456789");
         _configMock.Setup(c => c["Jwt:AccessTokenExpiryMinutes"]).Returns("15");
         _configMock.Setup(c => c["Jwt:Issuer"]).Returns("Dealio");
         _configMock.Setup(c => c["Jwt:Audience"]).Returns("DealioUsers");

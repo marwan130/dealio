@@ -123,3 +123,8 @@ client/.vite/
 # Python
 __pycache__/
 *.pyc
+
+# Evaluation embedding cache
+eval/matching/.cache/
+eval/search/.cache/
+eval/attributes/.raw.jsonl

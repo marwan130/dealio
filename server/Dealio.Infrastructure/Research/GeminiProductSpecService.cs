@@ -159,9 +159,14 @@ public sealed class GeminiProductSpecService(
         HttpResponseMessage response;
         try
         {
-            response = await client.PostAsync(
-                $"https://generativelanguage.googleapis.com/v1beta/models/{_options.Model}:generateContent?key={_options.ApiKey}",
-                JsonContent.Create(body));
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                $"https://generativelanguage.googleapis.com/v1beta/models/{_options.Model}:generateContent")
+            {
+                Content = JsonContent.Create(body),
+            };
+            request.Headers.TryAddWithoutValidation("x-goog-api-key", _options.ApiKey);
+            response = await client.SendAsync(request);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {

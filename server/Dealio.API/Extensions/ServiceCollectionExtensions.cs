@@ -58,6 +58,10 @@ public static class ServiceCollectionExtensions
 
         if (string.IsNullOrEmpty(connectionString))
         {
+            // The AI features ask for ICacheService as an optional dependency,
+            // but the container still has to be able to construct them, so an
+            // unconfigured Redis means a no-op cache, not a startup failure.
+            services.AddSingleton<ICacheService, Dealio.Infrastructure.Caching.NullCacheService>();
             return services;
         }
 

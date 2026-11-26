@@ -8,7 +8,7 @@ name: dealio
 
 services:
   db:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     container_name: dealio_db
     restart: always
     logging: *default-logging
@@ -113,6 +113,33 @@ services:
       retries: 6
     # Keep the broker reachable only on the Compose network.
 
+  forecast:
+    image: dealio_forecast
+    container_name: dealio_forecast
+    build:
+      context: ../forecast
+    restart: always
+    logging: *default-logging
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 96
+    # The image runs as uid 10001 and only reads its model.
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   api:
     image: dealio_api
     container_name: dealio_api
@@ -158,6 +185,19 @@ services:
       ProductDiscovery__Tavily__MaxResults: ${TAVILY_MAX_RESULTS:-20}
       AiSpecs__ApiKey: ${GEMINI_API_KEY:-}
       AiSpecs__Model: ${GEMINI_MODEL:-gemini-2.0-flash}
+      Embeddings__ApiKey: ${GEMINI_API_KEY:-}
+      Embeddings__Model: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+      Embeddings__Dimensions: 768
+      Embeddings__MatchThreshold: ${EMBEDDING_MATCH_THRESHOLD:-0.79}
+      AttributeExtraction__ApiKey: ${GEMINI_API_KEY:-}
+      AttributeExtraction__Model: ${GEMINI_ATTRIBUTE_MODEL:-gemini-3.5-flash-lite}
+      AttributeExtraction__TimeoutMs: ${GEMINI_ATTRIBUTE_TIMEOUT_MS:-8000}
+      QueryUnderstanding__ApiKey: ${GEMINI_API_KEY:-}
+      QueryUnderstanding__Model: ${GEMINI_QUERY_MODEL:-gemini-3.5-flash-lite}
+      QueryUnderstanding__TimeoutMs: ${GEMINI_QUERY_TIMEOUT_MS:-2500}
+      NaturalSearch__MinSimilarity: ${NATURAL_SEARCH_MIN_SIMILARITY:-0.55}
+      Forecast__BaseUrl: http://forecast:8000
+      Forecast__TimeoutMs: ${FORECAST_TIMEOUT_MS:-2500}
       CurrencyRates__ApiKey: ${CURRENCY_API_KEY:-}
       CurrencyRates__RefreshMinutes: ${CURRENCY_RATE_REFRESH_MINUTES:-1440}
       RabbitMq__Enabled: "true"
