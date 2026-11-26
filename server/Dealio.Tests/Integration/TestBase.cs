@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Dealio.Infrastructure.Persistence;
 using Dealio.Domain.Entities;
 using Dealio.Domain.Enums;
+using Npgsql;
 using Testcontainers.PostgreSql;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
@@ -23,7 +24,7 @@ public abstract class TestBase : IAsyncLifetime
     protected TestBase(bool enableRabbitMq = false)
     {
         _postgresContainer = new PostgreSqlBuilder()
-            .WithImage("postgres:16")
+            .WithImage("pgvector/pgvector:pg16")
             .WithDatabase("dealio_test")
             .WithUsername("test")
             .WithPassword("test")
@@ -44,11 +45,21 @@ public abstract class TestBase : IAsyncLifetime
     protected HttpClient Client => _client ?? throw new InvalidOperationException("Client not initialized");
     protected IServiceScope CreateServiceScope() => _factory!.Services.CreateScope();
 
+    // Tests that need a fake provider (embeddings, extractors) override this
+    // instead of rebuilding the whole host.
+    protected virtual void ConfigureTestServices(IServiceCollection services) { }
+
     public async Task InitializeAsync()
     {
         await _postgresContainer.StartAsync();
         if (_rabbitMqContainer is not null)
             await _rabbitMqContainer.StartAsync();
+
+        // The embedding migration enables pgvector, but Npgsql caches each
+        // connection's type catalogue. Enabling the extension before the host
+        // (and its pool) exists keeps the first vector write from running on a
+        // connection whose catalogue predates the extension.
+        await EnsureVectorExtensionAsync();
 
         _factory = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(builder =>
@@ -79,7 +90,7 @@ public abstract class TestBase : IAsyncLifetime
                     }
                     services.AddDbContext<ApplicationDbContext>(options =>
                     {
-                        options.UseNpgsql(_postgresContainer.GetConnectionString());
+                        options.UseNpgsql(_postgresContainer.GetConnectionString(), npgsql => npgsql.UseVector());
                     });
                     var hangfireDescriptor = services.SingleOrDefault(
                         d => d.ServiceType.FullName?.Contains("Hangfire") == true);
@@ -87,6 +98,8 @@ public abstract class TestBase : IAsyncLifetime
                     {
                         services.Remove(hangfireDescriptor);
                     }
+
+                    ConfigureTestServices(services);
                 });
             });
 
@@ -104,6 +117,14 @@ public abstract class TestBase : IAsyncLifetime
             await _rabbitMqContainer.DisposeAsync();
         await _postgresContainer.StopAsync();
         await _postgresContainer.DisposeAsync();
+    }
+
+    private async Task EnsureVectorExtensionAsync()
+    {
+        await using var connection = new NpgsqlConnection(_postgresContainer.GetConnectionString());
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand("CREATE EXTENSION IF NOT EXISTS vector;", connection);
+        await command.ExecuteNonQueryAsync();
     }
 
     protected async Task ResetDatabaseAsync()
