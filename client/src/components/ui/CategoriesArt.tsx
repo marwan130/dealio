@@ -3,7 +3,7 @@ export function CategoriesArt({ className = "" }: { className?: string }) {
     <figure className={`editorial-photo ${className}`.trim()}>
       <picture>
         <source
-          media="(max-width: 760px)"
+          media="(max-width: 1000px)"
           srcSet="/dealio-context/art/popular-categories-wide.svg"
         />
         <img

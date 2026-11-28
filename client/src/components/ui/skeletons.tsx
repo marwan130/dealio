@@ -32,7 +32,7 @@ export function DiscoverPageSkeleton() {
                       children: [
                         jsx("span", {
                           className: "skeleton-box home-cat-glyph-skel",
-                          style: { borderRadius: 10 },
+                          style: { borderRadius: 8 },
                         }),
                         jsx("span", {
                           className: "skeleton-box home-cat-label-skel",
