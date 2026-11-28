@@ -66,12 +66,15 @@ _STORE_SELECTORS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     ),
     "amazon": (
         (
+            "#corePrice_feature_div .priceToPay .a-offscreen::text",
+            "#corePrice_feature_div .apexPriceToPay .a-offscreen::text",
+            "#corePriceDisplay_desktop_feature_div .priceToPay .a-offscreen::text",
+            "#corePrice_feature_div .a-price:not(.a-text-price) .a-offscreen::text",
             "#corePrice_feature_div .a-offscreen::text",
             "#price_inside_buybox::text",
-            "#corePriceDisplay_desktop_feature_div .a-price .a-offscreen::text",
-            "#corePriceDisplay_mobile_feature_div .a-price .a-offscreen::text",
-            "#apex_desktop .a-price .a-offscreen::text",
-            ".a-price .a-offscreen::text",
+            "#corePriceDisplay_desktop_feature_div .a-price:not(.a-text-price) .a-offscreen::text",
+            "#corePriceDisplay_mobile_feature_div .a-price:not(.a-text-price) .a-offscreen::text",
+            "#apex_desktop .a-price:not(.a-text-price) .a-offscreen::text",
         ),
         ("#productTitle::text", 'meta[property="og:title"]::attr(content)'),
     ),
@@ -223,15 +226,21 @@ def _extract_store_page(page, url: str | None) -> Extraction:
         title_selectors: tuple[str, ...] = ()
     else:
         price_selectors, title_selectors = _STORE_SELECTORS[store]
-    raw_price = _first_selector_text(
-        page,
+    ordered_price_selectors = (
         (
+            *price_selectors,
             'meta[property="product:price:amount"]::attr(content)',
             'meta[itemprop="price"]::attr(content)',
             '[itemprop="price"]::attr(content)',
-            *price_selectors,
-        ),
+        )
+        if store is not None
+        else (
+            'meta[property="product:price:amount"]::attr(content)',
+            'meta[itemprop="price"]::attr(content)',
+            '[itemprop="price"]::attr(content)',
+        )
     )
+    raw_price = _first_selector_text(page, ordered_price_selectors)
     title = _first_selector_text(
         page,
         (
@@ -591,8 +600,15 @@ def _offers(product: dict[str, Any]) -> list[dict[str, Any]]:
 def _valid_price(value: Any) -> str | None:
     if value is None or isinstance(value, bool):
         return None
+    raw = str(value).strip().rstrip(".,")
+    if not raw:
+        return None
+    if "." in raw and "," in raw and raw.rfind(",") > raw.rfind("."):
+        raw = raw.replace(".", "").replace(",", ".")
+    else:
+        raw = raw.replace(",", "")
     try:
-        amount = Decimal(str(value).replace(",", "").strip())
+        amount = Decimal(raw)
     except (InvalidOperation, ValueError):
         return None
     if not amount.is_finite() or amount <= 0:

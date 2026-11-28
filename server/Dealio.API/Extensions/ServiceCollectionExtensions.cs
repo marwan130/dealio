@@ -357,12 +357,18 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IProductImageResolver, ProductImageResolver>();
 
         services.AddHttpClient<BrevoEmailSender>();
+        services.AddScoped<SmtpEmailSender>();
         services.AddScoped<IEmailSender>(provider =>
         {
             var configuration = provider.GetRequiredService<IConfiguration>();
-            return !string.IsNullOrWhiteSpace(configuration["Brevo:ApiKey"])
-                ? provider.GetRequiredService<BrevoEmailSender>()
-                : ActivatorUtilities.CreateInstance<SmtpEmailSender>(provider);
+            var senders = new List<IEmailSender>();
+            if (!string.IsNullOrWhiteSpace(configuration["Brevo:ApiKey"]))
+                senders.Add(provider.GetRequiredService<BrevoEmailSender>());
+            if (!string.IsNullOrWhiteSpace(configuration["Smtp:Host"]))
+                senders.Add(provider.GetRequiredService<SmtpEmailSender>());
+            return new FallbackEmailSender(
+                senders,
+                provider.GetRequiredService<ILogger<FallbackEmailSender>>());
         });
 
         services.AddHttpClient("product-search", client =>
