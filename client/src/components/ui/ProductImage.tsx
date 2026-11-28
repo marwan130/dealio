@@ -127,7 +127,7 @@ export function ProductImage({
   }, [p, L]);
   useEffect(() => {
     if (!L || anyReady || scanOver) return;
-    const t = setTimeout(() => k(true), 12000);
+    const t = setTimeout(() => k(true), 5000);
     return () => clearTimeout(t);
   }, [L, p, anyReady, scanOver]);
 
@@ -153,7 +153,7 @@ export function ProductImage({
         height: 512,
         loading: d,
         decoding: "async",
-        referrerPolicy: "strict-origin-when-cross-origin",
+        referrerPolicy: "no-referrer",
         onLoad: (N) => {
           if (isIconSizedBitmap(N.currentTarget)) {
             void handleImageError(N);
@@ -191,7 +191,7 @@ export function ProductImage({
           height: 512,
           loading: d,
           decoding: "async",
-          referrerPolicy: "strict-origin-when-cross-origin",
+          referrerPolicy: "no-referrer",
           onLoad: (N) => {
             if (isIconSizedBitmap(N.currentTarget)) {
               setFrames((fr2) => fr2.filter((g) => g.url !== fr.url));

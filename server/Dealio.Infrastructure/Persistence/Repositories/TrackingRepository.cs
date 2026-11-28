@@ -16,6 +16,8 @@ public class TrackingRepository : ITrackingRepository
                          .AsNoTracking()
                          .Include(t => t.Product)
                              .ThenInclude(p => p!.Category)
+                         .Include(t => t.Product)
+                             .ThenInclude(p => p!.Images)
                          .Include(t => t.Listing)
                              .ThenInclude(l => l!.Store)
                          .Include(t => t.Currency)

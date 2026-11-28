@@ -102,6 +102,7 @@ export interface TrackingResponse {
   userId: string;
   productId: string;
   productName: string;
+  primaryImage?: string | null;
   categoryName?: string | null;
   marketCountry?: string | null;
   listingId?: string | null;

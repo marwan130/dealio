@@ -221,6 +221,12 @@
   font-size: 11.5px !important;
 }
 
+.dash-feed .feed-price-unavailable {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
 .recent-deals .recent-deal-prices .converted-price {
   display: none !important;
 }
@@ -364,8 +370,60 @@
 }
 
 .dash-feed .feed-tile--feature .feed-name {
-  -webkit-line-clamp: 4;
-  font-size: clamp(17px, 1.8vw, 22px);
+  -webkit-line-clamp: 3;
+  font-size: clamp(19px, 2vw, 26px);
+  line-height: 1.12;
+}
+
+/* The feature tile is a full-width showcase, not a stretched phone tile:
+   give the photo its own column so the image fills the media band and the
+   long marketplace titles get a readable measure beside it. */
+@media (min-width: 720px) {
+  .dash-feed .feed-tile--feature {
+    display: grid !important;
+    grid-template-columns: minmax(280px, 1.05fr) minmax(0, 1fr) !important;
+    align-items: stretch !important;
+  }
+
+  .dash-feed .feed-tile--feature .feed-media {
+    min-height: 300px !important;
+    padding: 26px 32px !important;
+  }
+
+  .dash-feed .feed-tile--feature .feed-media .product-image {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 320px !important;
+    object-fit: contain !important;
+  }
+
+  .dash-feed .feed-tile--feature .feed-body {
+    justify-content: center !important;
+    padding: 24px clamp(20px, 3vw, 42px) !important;
+  }
+
+  .dash-feed .feed-tile--feature .price-display strong {
+    font-size: clamp(24px, 2.4vw, 32px) !important;
+  }
+
+  .dash-feed .feed-tile--feature .feed-meta {
+    margin-top: 12px;
+  }
+}
+
+/* Hover belongs to the whole card, including the action/footer band. */
+.dash-feed .feed-tile {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.dash-feed .feed-tile:hover {
+  background: var(--surface-muted) !important;
+}
+
+.dash-feed .feed-tile:hover .feed-body {
+  background: transparent !important;
 }
 
 .dash-feed .feed-tile--solo .feed-meta {
@@ -486,6 +544,7 @@
   position: relative;
   display: grid;
   place-items: center;
+  align-content: center;
   height: 168px;
   padding: 24px;
   border: 0;
@@ -512,6 +571,35 @@
 
 .dash-tracked-card--featured .dash-tracked-media img {
   max-height: 200px;
+}
+
+/* Layered photos are absolutely positioned by the global stack rule, which
+   pinned the product photo to the top-left corner of the coloured plate.
+   Put the photo back in the grid as a centred print plate instead. */
+.dash-tracked-media > .product-image,
+.dash-tracked-media > .product-image--stack,
+.dash-tracked-media > .product-illustration {
+  position: relative !important;
+  inset: auto !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 74% !important;
+  max-height: 132px !important;
+  padding: 8px;
+  border: 2px solid var(--text);
+  border-radius: 10px;
+  background: #fff !important;
+  object-fit: contain !important;
+}
+
+.dash-tracked-media > .product-illustration {
+  aspect-ratio: 1;
+  width: 98px !important;
+  height: 98px !important;
+}
+
+.dash-tracked-card--featured .dash-tracked-media > .product-image--stack {
+  max-height: 184px !important;
 }
 
 .dash-tracked-media:focus-visible {

@@ -269,6 +269,10 @@ public class TrackingService : ITrackingService
             UserId = tracking.UserId,
             ProductId = tracking.ProductId,
             ProductName = tracking.Product?.Name ?? string.Empty,
+            PrimaryImage = tracking.Product?.Images?
+                .OrderByDescending(i => i.IsPrimary)
+                .Select(i => i.Url)
+                .FirstOrDefault(),
             CategoryName = tracking.Product?.Category?.Name,
             MarketCountry = tracking.Listing?.Store?.Country,
             ListingId = tracking.ListingId,

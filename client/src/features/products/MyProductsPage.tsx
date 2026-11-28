@@ -8,6 +8,10 @@ import { Icon } from "../../components/ui/Icon";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { MARKETS } from "../../lib/markets";
 import { Price } from "../../components/ui/Price";
+import {
+  ProductImage,
+  productIllustration,
+} from "../../components/ui/ProductImage";
 import { SkeletonTable } from "../../components/ui/skeletons";
 import { TrackingCardSkeletons } from "../../components/ui/skeletons";
 import { TrackingsTable } from "./TrackingsTable";
@@ -435,15 +439,12 @@ export function MyProductsPage({
                             children: [
                               jsx("div", {
                                 className: "tracking-card-media",
-                                "aria-hidden": true,
-                                children: jsx("img", {
-                                  src:
-                                    index % 2 === 0
-                                      ? "/dealio-context/illustrations/product-box.svg"
-                                      : "/dealio-context/illustrations/package-box.svg",
-                                  alt: "",
+                                children: jsx(ProductImage, {
+                                  source: B.primaryImage || undefined,
+                                  productId: B.productId,
+                                  alt: B.productName,
                                   loading: "lazy",
-                                  decoding: "async",
+                                  fallback: productIllustration(index),
                                 }),
                               }),
                               jsxs("label", {

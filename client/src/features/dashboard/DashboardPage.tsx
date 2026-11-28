@@ -814,7 +814,7 @@ function TrackedCard({
         aria-label={v.dashFeedOpen(t.productName)}
       >
         <ProductImage
-          source={undefined}
+          source={t.primaryImage || undefined}
           baseUrl={undefined}
           productId={t.productId}
           alt={t.productName}
@@ -972,12 +972,18 @@ function FeedTile({
       <div className="feed-body">
         <h3 className="feed-name">{item.name}</h3>
         <div className="feed-pricing">
-          <Price
-            amount={item.lowestPrice}
-            currencyCode={currency}
-            className={undefined}
-          />
-          {item.previousPrice != null ? (
+          {item.lowestPrice != null ? (
+            <Price
+              amount={item.lowestPrice}
+              currencyCode={currency}
+              className={undefined}
+            />
+          ) : (
+            <span className="feed-price-unavailable">
+              {v.discoverPriceUnavailable}
+            </span>
+          )}
+          {item.lowestPrice != null && item.previousPrice != null ? (
             <span className="feed-was">
               <span className="feed-was-label">{v.dashFeedWas}</span>
               <span className="feed-was-value">

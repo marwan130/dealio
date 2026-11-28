@@ -21,13 +21,29 @@ public sealed class ProductImageResolver(
     private const int HeadByteBudget = 384 * 1024;
     private static readonly TimeSpan PositiveCacheLifetime = TimeSpan.FromHours(12);
     private static readonly TimeSpan NegativeCacheLifetime = TimeSpan.FromHours(2);
-    private static readonly TimeSpan FetchTimeout = TimeSpan.FromSeconds(12);
+    private static readonly TimeSpan FetchTimeout = TimeSpan.FromSeconds(4);
 
     public async Task<string?> ResolveForProductAsync(Guid productId, CancellationToken ct = default)
     {
         var cacheKey = $"img-resolve:p:{productId:N}";
         var cached = await GetCachedUrlAsync(cacheKey, ct);
         if (cached is not null) return cached.Length == 0 ? null : cached;
+
+        var storedImage = await db.ProductImages.AsNoTracking()
+            .Where(img => img.ProductId == productId && !string.IsNullOrWhiteSpace(img.Url))
+            .OrderByDescending(img => img.IsPrimary)
+            .Select(img => img.Url)
+            .FirstOrDefaultAsync(ct);
+
+        if (!string.IsNullOrWhiteSpace(storedImage)
+            && Uri.TryCreate(storedImage, UriKind.Absolute, out var storedUri)
+            && storedUri.Scheme == Uri.UriSchemeHttps
+            && IsResolvablePublicHost(storedUri))
+        {
+            localCache.Set(cacheKey, storedImage, PositiveCacheLifetime);
+            if (sharedCache is not null) await sharedCache.SetAsync(cacheKey, storedImage, PositiveCacheLifetime, ct);
+            return storedImage;
+        }
 
         var listingUrl = await db.StoreProductListings.AsNoTracking()
             .Where(listing => listing.ProductId == productId && listing.IsActive)
@@ -39,11 +55,29 @@ public sealed class ProductImageResolver(
         if (!string.IsNullOrWhiteSpace(listingUrl)
             && Uri.TryCreate(listingUrl, UriKind.Absolute, out var pageUrl)
             && pageUrl.Scheme == Uri.UriSchemeHttps
+            && IsResolvablePublicHost(pageUrl)
             && ScraperHelpers.IsProductDetailUrl(listingUrl))
             resolved = await FetchAndMineAsync(pageUrl);
 
         if (resolved is not null)
         {
+            if (string.IsNullOrWhiteSpace(storedImage))
+            {
+                try
+                {
+                    db.ProductImages.Add(new Domain.Entities.ProductImage
+                    {
+                        ProductId = productId,
+                        Url = resolved,
+                        IsPrimary = true,
+                    });
+                    await db.SaveChangesAsync(ct);
+                }
+                catch (Exception ex)
+                {
+                    logger?.LogDebug(ex, "Could not persist resolved image for product {ProductId}.", productId);
+                }
+            }
             localCache.Set(cacheKey, resolved, PositiveCacheLifetime);
             if (sharedCache is not null) await sharedCache.SetAsync(cacheKey, resolved, PositiveCacheLifetime, ct);
             return resolved;
@@ -56,7 +90,9 @@ public sealed class ProductImageResolver(
 
     public async Task<string?> ResolveForUrlAsync(Uri pageUrl, CancellationToken ct = default)
     {
-        if (pageUrl.Scheme != Uri.UriSchemeHttps || !ScraperHelpers.IsProductDetailUrl(pageUrl.ToString()))
+        if (pageUrl.Scheme != Uri.UriSchemeHttps
+            || !IsResolvablePublicHost(pageUrl)
+            || !ScraperHelpers.IsProductDetailUrl(pageUrl.ToString()))
             return null;
 
         var cacheKey = $"img-resolve:u:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(pageUrl.ToString()))).ToLowerInvariant()}";
@@ -96,35 +132,47 @@ public sealed class ProductImageResolver(
         var client = httpClientFactory.CreateClient("product-search");
         string? image = null;
         Exception? failure = null;
-        for (var attempt = 0; attempt < 2 && image is null; attempt++)
+        try
         {
-            if (attempt > 0) await Task.Delay(1500);
-            try
+            using var response = await SendFollowingRedirectsAsync(client, pageUrl);
+            if (response is null)
             {
-                using var response = await SendFollowingRedirectsAsync(client, pageUrl);
-                if (response is null)
-                {
-                    logger?.LogDebug("Image resolve stopped on a non-https redirect for {Url}.", pageUrl);
-                    continue;
-                }
-                if (!response.IsSuccessStatusCode)
-                {
-                    logger?.LogDebug("Image resolve fetch for {Url} returned {Status}.", pageUrl, (int)response.StatusCode);
-                    continue;
-                }
+                logger?.LogDebug("Image resolve stopped on a non-https redirect for {Url}.", pageUrl);
+            }
+            else if (!response.IsSuccessStatusCode)
+            {
+                logger?.LogDebug("Image resolve fetch for {Url} returned {Status}.", pageUrl, (int)response.StatusCode);
+            }
+            else
+            {
                 var head = await ReadHeadAsync(response.Content);
                 image = ProductPageImageMiner.Mine(head, response.RequestMessage?.RequestUri ?? pageUrl);
                 if (image is null)
                     logger?.LogDebug("Image resolve mined no photo from {Length} bytes of {Url}.", head.Length, pageUrl);
             }
-            catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException)
-            {
-                failure = ex;
-            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException)
+        {
+            failure = ex;
         }
         if (image is null && failure is not null)
             logger?.LogDebug(failure, "Image resolve fetch failed for {Url}.", pageUrl);
         return image;
+    }
+
+    private static bool IsResolvablePublicHost(Uri uri)
+    {
+        var host = uri.Host;
+        if (string.IsNullOrWhiteSpace(host)) return false;
+        if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+            || host.EndsWith(".local", StringComparison.OrdinalIgnoreCase)
+            || host.EndsWith(".internal", StringComparison.OrdinalIgnoreCase)
+            || host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)
+            || host.EndsWith(".example", StringComparison.OrdinalIgnoreCase))
+            return false;
+        if (IPAddress.TryParse(host, out var ip) && IPAddress.IsLoopback(ip))
+            return false;
+        return true;
     }
 
     private static async Task<HttpResponseMessage?> SendFollowingRedirectsAsync(HttpClient client, Uri pageUrl)

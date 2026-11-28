@@ -6,6 +6,7 @@ public class TrackingResponse
     public Guid UserId { get; set; }
     public Guid ProductId { get; set; }
     public string ProductName { get; set; } = string.Empty;
+    public string? PrimaryImage { get; set; }
     public string? CategoryName { get; set; }
     public string? MarketCountry { get; set; }
     public Guid? ListingId { get; set; }
