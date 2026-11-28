@@ -17,6 +17,7 @@ import "./discover-home.css";
 
 interface DiscoverHomeProps {
   onSearch: (query: string) => void;
+  onStore: (store: { storeId: string; name: string }) => void;
   drops: RecentPriceDrop[];
   dropImages: Record<string, string>;
   dropsLoading: boolean;
@@ -94,6 +95,7 @@ function ShelfSkeleton({ count }: { count: number }) {
 
 export function DiscoverHome({
   onSearch,
+  onStore,
   drops,
   dropImages,
   dropsLoading,
@@ -417,8 +419,8 @@ export function DiscoverHome({
                 key={store.storeId}
                 type="button"
                 className="home-store-tile"
-                onClick={() => onSearch(store.name)}
-                title={strings.globalSearchLabel}
+                onClick={() => onStore(store)}
+                title={store.name}
               >
                 <span className="home-store-mark" aria-hidden="true">
                   {(store.name || "?")

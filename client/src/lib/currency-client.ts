@@ -89,3 +89,10 @@ export function cachedCrossRate(f, x) {
     to = ratesCache.rates[p];
   return from > 0 && to > 0 ? to / from : null;
 }
+
+// Price filters are applied on the client in the display currency, so the
+// snapshot must exist before the first keystroke. Without this warm-up the
+// sync cachedCrossRate() call returns null and every price passes the filter.
+export function warmRates() {
+  return getRateSnapshot().catch(() => null);
+}

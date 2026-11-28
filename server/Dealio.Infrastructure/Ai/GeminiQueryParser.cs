@@ -44,6 +44,13 @@ public sealed class GeminiQueryParser(
         if (string.IsNullOrWhiteSpace(query) || !IsConfigured)
             return new ParsedNaturalQuery(heuristic, "heuristic", 0, false);
 
+        // Short product/brand lookups (up to four words, e.g. "iphone 17 pro
+        // max") are handled in 0ms by the heuristic parser without paying a
+        // ~1.5s LLM round trip before search can start. The heuristic already
+        // extracts brands, categories, storage, colours and price bounds.
+        if (query.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= 4)
+            return new ParsedNaturalQuery(heuristic, "heuristic", 0, false);
+
         var key = CacheKey(query);
         if (cache is not null)
         {

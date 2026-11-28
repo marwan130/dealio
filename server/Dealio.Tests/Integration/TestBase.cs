@@ -90,7 +90,9 @@ public abstract class TestBase : IAsyncLifetime
                     }
                     services.AddDbContext<ApplicationDbContext>(options =>
                     {
-                        options.UseNpgsql(_postgresContainer.GetConnectionString(), npgsql => npgsql.UseVector());
+                        options.UseNpgsql(
+                            _postgresContainer.GetConnectionString(),
+                            npgsql => npgsql.UseVector().UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
                     });
                     var hangfireDescriptor = services.SingleOrDefault(
                         d => d.ServiceType.FullName?.Contains("Hangfire") == true);

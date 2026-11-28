@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { API_BASE_URL } from "../../lib/api";
+import { API_BASE_URL, apiFetch } from "../../lib/api";
 import { Icon } from "../../components/ui/Icon";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { Price } from "../../components/ui/Price";
@@ -39,89 +39,148 @@ export function GlobalSearchDialog({
     let z = true,
       $ = null;
     const _ = `dealio-global-search:v2:${O.toLowerCase()}:${c || "all"}:${f || "all"}`,
-      M = window.setTimeout(() => {
-        Y(true);
-        const X = new URLSearchParams({
-            Query: O,
-            ...(c ? { Market: c } : {}),
-            ...(f ? { CategoryId: f } : {}),
-          }),
-          G = sessionStorage.getItem(_);
-        (G && X.set("sessionId", G),
-          ($ = new EventSource(
-            `${API_BASE_URL}/v1/products/search/stream?${X}`,
-          )),
-          (ae.current = $));
-        const Z = (xe) => {
-            try {
-              const je = JSON.parse(xe.data);
-              je.sessionId && sessionStorage.setItem(_, je.sessionId);
-            } catch (error) {
-              console.warn(
-                "Unreadable search progress event, the session id was not stored",
-                error,
-              );
+      M = window.setTimeout(
+        async () => {
+          Y(true);
+          // Catalog-first suggestions: the fuzzy lexical pass understands
+          // misspellings ("ipjone") and answers in milliseconds. The live store
+          // stream below still runs for the add-product flow, where the shopper
+          // needs every store offer, not only the products already in the catalog.
+          try {
+            const nl = new URLSearchParams({
+              q: O,
+              limit: "12",
+              ...(c ? { market: c } : {}),
+              ...(f ? { categoryId: f } : {}),
+            });
+            const nlData = await apiFetch(`/v1/products/natural-search?${nl}`);
+            if (!z) return;
+            const nlCards = (nlData?.content || [])
+              .filter((item) => item?.productId && item?.name)
+              .map((item) => ({
+                productId: item.productId,
+                name: item.name,
+                price: item.lowestPrice,
+                currency: item.currency || item.currencyCode,
+                storeName: N.dashFeedStores(item.storeCount || 1),
+                imageUrl: item.primaryImage,
+                productUrl: "",
+              }));
+            if (nlCards.length > 0) {
+              o(nlCards);
+              // The add-product flow keeps searching live stores so the shopper
+              // can pick an offer the catalog does not track yet.
+              if (!addMode) {
+                Y(false);
+                return;
+              }
             }
-          },
-          re = () => {
-            z &&
-              ($?.close(), ae.current === $ && (ae.current = null), Y(false));
-          };
-        ($.addEventListener("progress", Z),
-          $.addEventListener("candidate", (xe) => {
-            if (z)
+          } catch (error) {
+            console.warn(
+              "Catalog suggestions unavailable, falling back to live search",
+              error,
+            );
+          }
+          if (!z) return;
+          const X = new URLSearchParams({
+              Query: O,
+              ...(c ? { Market: c } : {}),
+              ...(f ? { CategoryId: f } : {}),
+            }),
+            G = sessionStorage.getItem(_);
+          (G && X.set("sessionId", G),
+            ($ = new EventSource(
+              `${API_BASE_URL}/v1/products/search/stream?${X}`,
+            )),
+            (ae.current = $));
+          const Z = (xe) => {
               try {
                 const je = JSON.parse(xe.data);
-                Z(xe);
-                const te = je.payload;
-                o((be) => {
-                  const he = normalizeProductUrl(te.productUrl),
-                    ne = be.findIndex(
-                      (H) => normalizeProductUrl(H.productUrl) === he,
-                    );
-                  if (ne < 0) return [...be, te];
-                  const T = [...be];
-                  return (
-                    (T[ne] = {
+                je.sessionId && sessionStorage.setItem(_, je.sessionId);
+              } catch (error) {
+                console.warn(
+                  "Unreadable search progress event, the session id was not stored",
+                  error,
+                );
+              }
+            },
+            re = () => {
+              z &&
+                ($?.close(), ae.current === $ && (ae.current = null), Y(false));
+            };
+          ($.addEventListener("progress", Z),
+            $.addEventListener("candidate", (xe) => {
+              if (z)
+                try {
+                  const je = JSON.parse(xe.data);
+                  Z(xe);
+                  const te = je.payload;
+                  o((be) => {
+                    const he = te.productUrl
+                        ? normalizeProductUrl(te.productUrl)
+                        : "",
+                      byProduct = te.productId
+                        ? be.findIndex((H) => H.productId === te.productId)
+                        : -1,
+                      byUrl = he
+                        ? be.findIndex(
+                            (H) =>
+                              H.productUrl &&
+                              normalizeProductUrl(H.productUrl) === he,
+                          )
+                        : -1,
+                      ne = byProduct >= 0 ? byProduct : byUrl;
+                    if (ne < 0) return [...be, te];
+                    const T = [...be];
+                    T[ne] = {
                       ...be[ne],
                       ...te,
                       imageUrl: te.imageUrl || be[ne].imageUrl,
                       price: te.price && te.price > 0 ? te.price : be[ne].price,
                       currency: te.currency || be[ne].currency,
                       isVerified: be[ne].isVerified || te.isVerified,
-                    }),
-                    T
+                    };
+                    if (byProduct >= 0 && byUrl >= 0 && byProduct !== byUrl) {
+                      T.splice(byUrl, 1);
+                    }
+                    return T;
+                  });
+                } catch (error) {
+                  console.warn(
+                    "Unreadable search candidate event, that candidate was dropped",
+                    error,
                   );
-                });
-              } catch (error) {
-                console.warn(
-                  "Unreadable search candidate event, that candidate was dropped",
-                  error,
-                );
-              }
-          }),
-          $.addEventListener("completed", (xe) => {
-            (Z(xe), sessionStorage.removeItem(_), re());
-          }),
-          $.addEventListener("failed", (xe) => {
-            (Z(xe), sessionStorage.removeItem(_), re());
-          }),
-          ($.onerror = () => {
-            $?.readyState === EventSource.CLOSED && re();
-          }));
-      }, 80);
+                }
+            }),
+            $.addEventListener("completed", (xe) => {
+              (Z(xe), sessionStorage.removeItem(_), re());
+            }),
+            $.addEventListener("failed", (xe) => {
+              (Z(xe), sessionStorage.removeItem(_), re());
+            }),
+            ($.onerror = () => {
+              $?.readyState === EventSource.CLOSED && re();
+            }));
+        },
+        addMode ? 500 : 80,
+      );
     return () => {
       ((z = false),
         window.clearTimeout(M),
         $?.close(),
         ae.current === $ && (ae.current = null));
     };
-  }, [v, c, f]);
+  }, [v, c, f, addMode]);
   const se = (O) => {
-      (O.preventDefault(), v.trim() && d(v.trim()));
+      O.preventDefault();
+      // In the add-product flow the live suggestions already search as the
+      // shopper types, so Enter must not navigate away from the dialog.
+      // Pasted product URLs still go through the normal import path.
+      if (addMode && !/^https?:\/\//i.test(v.trim())) return;
+      v.trim() && d(v.trim());
     },
     ie = async (O) => {
-      if (busy) return;
+      if (busy || (addMode && !(O.price > 0))) return;
       const selected = await p(O);
       if (selected !== false) x();
     };
@@ -194,7 +253,7 @@ export function GlobalSearchDialog({
                     id: `global-search-suggestion-${z}`,
                     type: "button",
                     role: "option",
-                    disabled: busy,
+                    disabled: busy || (addMode && !(O.price > 0)),
                     "aria-selected": w === z,
                     onMouseEnter: () => le(z),
                     onClick: () => ie(O),
@@ -219,7 +278,10 @@ export function GlobalSearchDialog({
                       addMode &&
                         jsx("span", {
                           className: "search-result-add",
-                          children: N.myProductsAddProduct,
+                          children:
+                            O.price > 0
+                              ? N.myProductsAddProduct
+                              : N.discoverPriceUnavailable,
                         }),
                     ],
                   }),

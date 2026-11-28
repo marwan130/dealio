@@ -43,7 +43,9 @@ public static class ServiceCollectionExtensions
         var parsedConnection = ParseConnectionUri(rawConnection);
 
         services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseNpgsql(parsedConnection, npgsql => npgsql.UseVector())
+            options.UseNpgsql(
+                parsedConnection,
+                npgsql => npgsql.UseVector().UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery))
                    .ConfigureWarnings(warnings =>
                        warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
 

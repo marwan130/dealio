@@ -38,4 +38,9 @@ public class NaturalSearchResponse
     // fell back to vector similarity alone. The echoed Filters stay as
     // understood, so callers can show "no exact match" honestly.
     public bool Relaxed { get; set; }
+
+    // True when the selected market had no listings and the shared catalog
+    // was searched unscoped instead. The client can flag the result as a
+    // cross-market match instead of showing an empty grid.
+    public bool MarketFallback { get; set; }
 }

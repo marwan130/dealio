@@ -80,7 +80,12 @@ public sealed class ProductSearchSessionWorker(
 
         try
         {
-            var verificationQueue = scope.ServiceProvider.GetRequiredService<IProductCandidateVerificationQueue>();
+            // Discovery providers run in parallel and read the catalog through
+            // the same scoped DbContext as this worker. Give the verification
+            // queue its own context so staging a candidate never runs a query
+            // on a connection that a provider is still using.
+            using var verificationScope = scopeFactory.CreateScope();
+            var verificationQueue = verificationScope.ServiceProvider.GetRequiredService<IProductCandidateVerificationQueue>();
             await AppendAsync(claimed.SessionId, "progress", new { stage = "discovering", message = "Searching available discovery sources." }, ct);
             var appendBuffer = new List<(string Type, object Payload)>();
             async Task FlushBufferAsync()
@@ -93,23 +98,18 @@ public sealed class ProductSearchSessionWorker(
             {
                 // Every streamed discovery card is stage bound until a real scrape
                 // proves its price, stock and image,  snippets alone stay unverified.
-                try
-                {
-                    await verificationQueue.StageAsync(claimed.SessionId, candidate, token);
-                }
-                catch (Exception ex)
-                {
-                    logger.LogWarning(ex, "Could not stage verification for candidate {Url} in search {SessionId}",
-                        candidate.ProductUrl, claimed.SessionId);
-                }
-
-                // Appends are serialized through appendLock,  buffering small batches
-                // and committing them together cuts the per candidate cost from a
-                // session read + sequence max + save each to one transaction per
-                // batch, which otherwise delays streaming completion noticeably.
                 await appendLock.WaitAsync(token);
                 try
                 {
+                    try
+                    {
+                        await verificationQueue.StageAsync(claimed.SessionId, candidate, token);
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogWarning(ex, "Could not stage verification for candidate {Url} in search {SessionId}",
+                            candidate.ProductUrl, claimed.SessionId);
+                    }
                     appendBuffer.Add(("candidate", candidate));
                     candidateCount++;
                     if (appendBuffer.Count >= 8) await FlushBufferAsync();
