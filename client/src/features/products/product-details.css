@@ -751,12 +751,15 @@
   gap: 10px;
 }
 
+/* Each offer is a standalone card, not a table row: store and status on the
+   first line, price and check date on the second, deal score and actions on
+   the third. The table markup stays for semantics; the layout does not. */
 .product-detail-page .offers-table tbody tr {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px 28px;
-  padding: 14px 18px;
+  gap: 8px 20px;
+  padding: 14px 16px;
   border: 1.5px solid var(--line-strong);
   border-radius: var(--radius-lg);
   background: var(--surface-container);
@@ -775,16 +778,73 @@
   gap: 6px;
   border: 0;
   padding: 0;
+  min-width: 0;
   background: transparent !important;
 }
 
-.product-detail-page .offers-table td:first-child {
-  flex: 1 1 220px;
-  min-width: 0;
+.product-detail-page .offers-table td:nth-child(1) {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.product-detail-page .offers-table td:nth-child(2) {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.product-detail-page .offers-table td:nth-child(3) {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+}
+
+.product-detail-page .offers-table td:nth-child(4) {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.product-detail-page .offers-table td:nth-child(5) {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.product-detail-page .offers-table td:nth-child(6) {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: end;
+}
+
+.product-detail-page .offers-table td[data-label]::before {
+  content: attr(data-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.product-detail-page .offers-table .status {
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  font-size: 10px !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* The best-offer tint belongs to the whole card, not to each cell. */
+.product-detail-page .offers-table tbody tr.offer-row--best > td {
+  background: transparent !important;
 }
 
 .product-detail-page .offers-table td:first-child .product-link {
   overflow-wrap: anywhere;
+}
+
+/* The outer table frame turned the card grid into a box inside a box. */
+.product-detail-page .table-wrap {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
 }
 
 .product-detail-page .offers-table .offer-row--best {

@@ -23,11 +23,12 @@ using Dealio.Infrastructure.Persistence;
 public sealed class GeminiSpecOptions
 {
     public string ApiKey { get; set; } = string.Empty;
-    // "flash-latest" is a rolling alias pinned to Google's current flash
-    // model ,  it can't 404 the way a pinned version does when Google
-    // retires it (gemini 2.0-flash did exactly that in late 2026).
-    public string Model { get; set; } = "gemini-3.5-flash";
-    public int MaxFields { get; set; } = 14;
+    // Flash Lite answers a spec sheet in ~1-2s instead of the ~30-60s a
+    // thinking flash model spends on the same prompt, which is the difference
+    // between a responsive "research" click and an abandoned one.
+    public string Model { get; set; } = "gemini-3.5-flash-lite";
+    public int MaxFields { get; set; } = 12;
+    public int MaxOutputTokens { get; set; } = 640;
 }
 
 public sealed class GeminiProductSpecService(
@@ -101,6 +102,37 @@ public sealed class GeminiProductSpecService(
         return ToResponse(sheet);
     }
 
+    // Used by product pages that only have a name and a store URL. The model
+    // answers from the product name, so the retailer page is never fetched for
+    // its specification block and a page that blocks scraping still gets specs.
+    public async Task<ProductSpecsResponse?> ResearchByNameAsync(ProductSpecsResearchRequest request)
+    {
+        if (!IsConfigured) return null;
+
+        var name = request.Name?.Trim();
+        if (string.IsNullOrWhiteSpace(name)) return null;
+
+        var fields = await RequestSpecsAsync(
+            name,
+            Clean(request.Brand),
+            Clean(request.Category),
+            Clean(request.Description),
+            Clean(request.Market));
+        if (fields is null || fields.Count == 0) return null;
+
+        return new ProductSpecsResponse
+        {
+            ProductId = Guid.Empty,
+            Source = "ai",
+            Model = _options.Model,
+            UpdatedAt = DateTime.UtcNow,
+            Fields = fields,
+        };
+    }
+
+    private static string? Clean(string? value)
+        => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
     private async Task<List<ProductSpecField>?> RequestSpecsAsync(
         string name, string? brand, string? category, string? description, string? market)
     {
@@ -118,7 +150,9 @@ public sealed class GeminiProductSpecService(
             .AppendLine("- Only include facts you are confident belong to this exact product/model.")
             .AppendLine("- Keep each value concise, with units, e.g. \"30 hours\", \"250 g\".")
             .AppendLine("- Use short Title Case labels. Omit anything you cannot verify.")
-            .AppendLine("- No marketing copy, no source URLs.")
+            .AppendLine("- Prefer concrete numeric or measurable specs over vague descriptions.")
+            .AppendLine("- Do not include Brand, Model name, Price, Availability, Warranty or marketing copy.")
+            .AppendLine("- No source URLs, no repeated labels, no filler such as \"Various\" or \"Yes\".")
             .ToString();
 
         var body = new
@@ -130,6 +164,8 @@ public sealed class GeminiProductSpecService(
             generationConfig = new
             {
                 responseMimeType = "application/json",
+                temperature = 0.1,
+                maxOutputTokens = Math.Clamp(_options.MaxOutputTokens, 128, 2048),
                 responseSchema = new
                 {
                     type = "OBJECT",

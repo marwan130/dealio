@@ -52,7 +52,6 @@ public class ProductsController : ControllerBase
     // retailer page tracked products (or an arbitrary watched PDP) point at.
     [HttpGet("image-resolve")]
     [AllowAnonymous]
-    [EnableRateLimiting("search")]
     public async Task<IActionResult> ResolveImage([FromQuery] Guid? productId, [FromQuery] string? url, CancellationToken ct)
     {
         // Exactly one selector per call keeps the cache keys unambiguous.
@@ -186,6 +185,26 @@ public class ProductsController : ControllerBase
             return StatusCode(503, ApiResponse<ProductSpecsResponse>.Fail("SPECS_UNAVAILABLE", "Spec research is not configured on this deployment."));
 
         var sheet = await _specService.GenerateAsync(productId);
+        return sheet is null
+            ? StatusCode(502, ApiResponse<ProductSpecsResponse>.Fail("SPECS_FAILED", "Could not research specs for this product."))
+            : Ok(ApiResponse<ProductSpecsResponse>.Ok(sheet, "Spec sheet generated."));
+    }
+
+    // Spec research for a product that only exists as a watched store page.
+    // The name is enough for the model; no catalog row and no page scrape is
+    // required, so every product page can offer a spec sheet.
+    [HttpPost("specs/generate-by-name")]
+    [Authorize]
+    [EnableRateLimiting("search")]
+    public async Task<IActionResult> GenerateSpecsByName([FromBody] ProductSpecsResearchRequest request)
+    {
+        if (!_specService.IsConfigured)
+            return StatusCode(503, ApiResponse<ProductSpecsResponse>.Fail("SPECS_UNAVAILABLE", "Spec research is not configured on this deployment."));
+
+        if (request is null || string.IsNullOrWhiteSpace(request.Name) || request.Name.Trim().Length > 300)
+            return BadRequest(ApiResponse<ProductSpecsResponse>.Fail("VALIDATION_ERROR", "Enter a product name between 1 and 300 characters."));
+
+        var sheet = await _specService.ResearchByNameAsync(request);
         return sheet is null
             ? StatusCode(502, ApiResponse<ProductSpecsResponse>.Fail("SPECS_FAILED", "Could not research specs for this product."))
             : Ok(ApiResponse<ProductSpecsResponse>.Ok(sheet, "Spec sheet generated."));

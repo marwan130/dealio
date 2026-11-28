@@ -9,5 +9,10 @@ public interface IProductSpecService
 {
     Task<ProductSpecsResponse?> GetCachedAsync(Guid productId);
     Task<ProductSpecsResponse?> GenerateAsync(Guid productId);
+
+    // Researches a product that is not in the catalog yet. Nothing is stored
+    // because there is no product row to attach the sheet to.
+    Task<ProductSpecsResponse?> ResearchByNameAsync(ProductSpecsResearchRequest request);
+
     bool IsConfigured { get; }
 }

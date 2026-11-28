@@ -199,6 +199,10 @@ export function ProductDetailsPage({
   const [specSheet, setSpecSheet] = useState<SpecSheet | null>(null);
   const [specsResearching, setSpecsResearching] = useState(false);
   const [forecast, setForecast] = useState<PriceForecastResponse | null>(null);
+  const [resolvedProductId, setResolvedProductId] = useState<string | null>(
+    null,
+  );
+  const [compareBusy, setCompareBusy] = useState(false);
 
   useEffect(() => {
     if (!asUuid(id)) {
@@ -275,13 +279,66 @@ export function ProductDetailsPage({
       notify(err instanceof Error ? err.message : v.actionFailed);
     }
   }
+  const effectiveId = asUuid(id) || resolvedProductId || "";
+
+  async function ensureCatalogProductId(): Promise<string | null> {
+    if (effectiveId) return effectiveId;
+    if (!product?.productUrl) return null;
+    const imported = await apiFetch("/v1/products/import-url", {
+      method: "POST",
+      body: JSON.stringify({ url: product.productUrl }),
+    });
+    const newId = imported?.productId ? String(imported.productId) : null;
+    if (newId) {
+      setResolvedProductId(newId);
+      window.history.replaceState({}, "", `/products/${newId}`);
+    }
+    return newId;
+  }
+
+  async function handleCompare() {
+    if (compareBusy) return;
+    if (effectiveId) {
+      onCompare(effectiveId);
+      return;
+    }
+    if (!token) {
+      notify(v.compareSpecsSignIn);
+      return;
+    }
+    setCompareBusy(true);
+    try {
+      const pid = await ensureCatalogProductId();
+      if (pid) onCompare(pid);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : v.actionFailed);
+    } finally {
+      setCompareBusy(false);
+    }
+  }
+
   async function researchSpecs() {
-    if (!token || !asUuid(id) || specsResearching) return;
+    if (!token || specsResearching) return;
     setSpecsResearching(true);
     try {
-      const sheet = await apiFetch(`/v1/products/${id}/specs/generate`, {
-        method: "POST",
-      });
+      // Catalog products keep their cached, per-product sheet. A product that
+      // only exists as a watched store page is researched from its name, so
+      // the retailer page never has to be imported or scraped for specs.
+      const sheet = effectiveId
+        ? await apiFetch(`/v1/products/${effectiveId}/specs/generate`, {
+            method: "POST",
+          })
+        : product?.name
+          ? await apiFetch("/v1/products/specs/generate-by-name", {
+              method: "POST",
+              body: JSON.stringify({
+                name: product.name,
+                brand: product.brand || undefined,
+                category: product.category || undefined,
+                description: product.description || undefined,
+              }),
+            })
+          : null;
       if (sheet) setSpecSheet(sheet);
     } catch {
       notify(v.compareSpecsFailed);
@@ -299,6 +356,7 @@ export function ProductDetailsPage({
     setOffersLoaded(false);
     setTrackings([]);
     setSpecSheet(null);
+    setResolvedProductId(null);
     if (!asUuid(id)) {
       if (id === "candidate" && candidate?.productUrl) {
         setProduct({
@@ -506,6 +564,15 @@ export function ProductDetailsPage({
         listing.isActive && !listing.isExcluded && listing.productUrl,
     ) ||
     null;
+  const canCompare =
+    Boolean(effectiveId) ||
+    Boolean(
+      product?.productUrl && (product.lowestPrice ?? 0) > 0 && product.currency,
+    );
+  const inCompare = Boolean(effectiveId && compareIds.includes(effectiveId));
+  // Any product page with a name can ask the model for specs, even when the
+  // page has no catalog row or a missing price.
+  const canSpecs = Boolean(effectiveId) || Boolean(product?.name);
   const canTrack = !isCatalog || offers.some((listing) => listing.isActive);
   const trackDisabled = isCatalog ? !trackableOffer : !product?.productUrl;
   const handleTrack = () => {
@@ -775,15 +842,14 @@ export function ProductDetailsPage({
                 {v.discoverTrackPrice}
               </button>
             ) : null}
-            {isCatalog ? (
+            {canCompare ? (
               <button
                 className="button button--tonal"
-                data-compare-state={compareIds.includes(id) ? "in" : "out"}
-                onClick={() => onCompare(id)}
+                disabled={compareBusy}
+                data-compare-state={inCompare ? "in" : "out"}
+                onClick={() => void handleCompare()}
               >
-                {compareIds.includes(id)
-                  ? v.discoverRemoveCompare
-                  : v.discoverAddCompare}
+                {inCompare ? v.discoverRemoveCompare : v.discoverAddCompare}
               </button>
             ) : null}
           </div>
@@ -963,8 +1029,10 @@ export function ProductDetailsPage({
                             </span>
                           </div>
                         </td>
-                        <td>{formatDateOnly(listing.lastScrapedAt)}</td>
-                        <td>
+                        <td data-label={v.productLastChecked}>
+                          {formatDateOnly(listing.lastScrapedAt)}
+                        </td>
+                        <td data-label={v.dealQualityHeading}>
                           <span
                             className={`deal-quality${listing.dealQuality?.score != null ? " deal-quality--scored" : ""}`}
                             title={v.dealQualityTooltip}
@@ -1322,7 +1390,7 @@ export function ProductDetailsPage({
             </div>
           </div>
 
-          {isCatalog ? (
+          {canSpecs ? (
             <div className="product-specs">
               <div className="product-specs-head">
                 <h3>{v.productSpecsHeading}</h3>
@@ -1483,18 +1551,17 @@ export function ProductDetailsPage({
             />
           </strong>
         </div>
-        {isCatalog ? (
+        {canCompare ? (
           <button
             type="button"
             className="product-mobile-compare"
-            aria-pressed={compareIds.includes(id)}
+            disabled={compareBusy}
+            aria-pressed={inCompare}
             aria-label={
-              compareIds.includes(id)
-                ? v.discoverRemoveCompare
-                : v.discoverAddCompare
+              inCompare ? v.discoverRemoveCompare : v.discoverAddCompare
             }
-            data-in-compare={compareIds.includes(id) ? "" : undefined}
-            onClick={() => onCompare(id)}
+            data-in-compare={inCompare ? "" : undefined}
+            onClick={() => void handleCompare()}
           >
             <Icon name="compare" />
           </button>
