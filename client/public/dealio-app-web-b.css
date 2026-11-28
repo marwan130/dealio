@@ -5885,6 +5885,96 @@ input[type="month"]::-webkit-calendar-picker-indicator {
   font-size: 21px !important;
   font-weight: 750 !important;
 }
+
+/* A short result next to a tall one used to stretch to the row height, which
+   left a dead gap between the title and the price. Keep every card at its
+   content height instead. */
+.page-wrap[data-page="discover"] .deal-cards-grid {
+  align-items: start !important;
+}
+
+/* Three controls do not fit side by side in a 240-275px card: the store link
+   was clipped by the card edge. Give the primary action its own row and let
+   compare and store share the row below, with store pinned to the far edge. */
+.page-wrap[data-page="discover"] .deal-card-actions {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.page-wrap[data-page="discover"] .deal-card-actions .button--primary {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.page-wrap[data-page="discover"] .deal-card-actions .button {
+  flex: none !important;
+  min-width: 0;
+}
+.page-wrap[data-page="discover"] .deal-card-actions .button--quiet,
+.page-wrap[data-page="discover"] .deal-card-actions .button--tonal {
+  justify-self: start;
+}
+.page-wrap[data-page="discover"] .deal-card-actions .quiet-link {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+/* The discover placeholder reused the shared --skel scaling, which resolves to
+   1.18px on desktop: every padding and gap grew by roughly a fifth and the
+   skeleton ended up taller than the card it stands in for. Pin it to the real
+   card metrics and mirror the two-row action layout so the grid does not jump
+   when results stream in. */
+.page-wrap[data-page="discover"] .skeleton-deal-card {
+  --skel: 1px;
+}
+.page-wrap[data-page="discover"] .skeleton-deal-card .deal-card-body {
+  gap: 8px !important;
+  padding: 16px !important;
+}
+.page-wrap[data-page="discover"] .skeleton-deal-card .skeleton-text {
+  margin-bottom: 0 !important;
+}
+.page-wrap[data-page="discover"] .skeleton-deal-card .skeleton-meta-line {
+  height: 17px !important;
+  width: 62% !important;
+}
+.page-wrap[data-page="discover"] .skeleton-deal-card .skeleton-title,
+.page-wrap[data-page="discover"] .skeleton-deal-card .skeleton-title-2 {
+  height: 16px !important;
+}
+.page-wrap[data-page="discover"] .skeleton-deal-card .skeleton-price-row {
+  min-height: 42px !important;
+}
+.page-wrap[data-page="discover"] .skeleton-deal-card .deal-card-actions {
+  margin-top: 10px !important;
+  grid-template-rows: 34px 34px;
+  gap: 8px !important;
+}
+.page-wrap[data-page="discover"]
+  .skeleton-deal-card
+  .deal-card-actions
+  > .skeleton-btn:not(.skeleton-btn--quiet) {
+  grid-column: 1 / -1;
+  width: 100% !important;
+  height: 34px !important;
+}
+.page-wrap[data-page="discover"]
+  .skeleton-deal-card
+  .deal-card-actions
+  > .skeleton-btn--quiet {
+  justify-self: start;
+  width: 90px !important;
+  height: 34px !important;
+}
+.page-wrap[data-page="discover"]
+  .skeleton-deal-card
+  .deal-card-actions
+  > .skeleton-link-dash {
+  justify-self: end;
+  width: 54px !important;
+  height: 28px !important;
+  margin-inline-start: 0 !important;
+}
 @media (max-width: 640px) {
   .page-wrap[data-page="discover"] .deals-page-heading h1 {
     font-size: 27px;
