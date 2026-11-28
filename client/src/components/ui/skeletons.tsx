@@ -4,7 +4,7 @@ import { translations } from "../../i18n";
 
 export function DiscoverPageSkeleton() {
   return jsxs("div", {
-    className: "skeleton-page-wrap",
+    className: "skeleton-page-wrap home-page",
     "aria-label":
       translations[
         document.documentElement.lang.toLowerCase().startsWith("ar")
@@ -21,11 +21,10 @@ export function DiscoverPageSkeleton() {
             children: [
               jsx("span", {
                 className: "skeleton-box skeleton-mosaic-heading",
-                style: { marginBottom: 12 },
               }),
               jsxs("div", {
                 className: "home-categories",
-                children: [1, 2, 3, 4, 5, 6, 7, 8].map((f) =>
+                children: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((f) =>
                   jsxs(
                     "span",
                     {
@@ -290,11 +289,7 @@ export function NoticeListSkeleton({ count: c = 4 }) {
                       { d: "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" },
                       "bell",
                     ),
-                    jsx(
-                      "path",
-                      { d: "M13.7 21a2 2 0 0 1-3.4 0" },
-                      "clapper",
-                    ),
+                    jsx("path", { d: "M13.7 21a2 2 0 0 1-3.4 0" }, "clapper"),
                   ],
                 }),
               }),

@@ -28,15 +28,11 @@
      Keyframes
      ------------------------------------------------------------------- */
 
-  /* A page sheet dropping into place. Overshoot comes from the timing
-     function, so the keyframes stay simple. */
+  /* A page sheet settling smoothly into place without a jarring jump. */
   @keyframes dealio-page-in {
     0% {
       opacity: 0;
-      transform: translate3d(0, 22px, 0) scale(0.986);
-    }
-    62% {
-      opacity: 1;
+      transform: translate3d(0, 8px, 0) scale(0.996);
     }
     100% {
       opacity: 1;
@@ -298,9 +294,13 @@
      1. Page entrance
      ------------------------------------------------------------------- */
 
+  .page-wrap {
+    overflow-x: clip;
+  }
+
   .motion-page-enter > *,
   .motion-page-enter > :is(.home-page, .product-detail-page) > * {
-    animation: dealio-page-in 460ms var(--motion-spring) backwards;
+    animation: dealio-page-in 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   /* The two page roots own the cascade, so they stay put and their
@@ -311,34 +311,34 @@
 
   .motion-page-enter > *:nth-child(2),
   .motion-page-enter > :is(.home-page, .product-detail-page) > *:nth-child(2) {
-    animation-delay: 55ms;
+    animation-delay: 35ms;
   }
 
   .motion-page-enter > *:nth-child(3),
   .motion-page-enter > :is(.home-page, .product-detail-page) > *:nth-child(3) {
-    animation-delay: 110ms;
+    animation-delay: 70ms;
   }
 
   .motion-page-enter > *:nth-child(4),
   .motion-page-enter > :is(.home-page, .product-detail-page) > *:nth-child(4) {
-    animation-delay: 165ms;
+    animation-delay: 105ms;
   }
 
   .motion-page-enter > *:nth-child(5),
   .motion-page-enter > :is(.home-page, .product-detail-page) > *:nth-child(5) {
-    animation-delay: 220ms;
+    animation-delay: 140ms;
   }
 
   .motion-page-enter > *:nth-child(6),
   .motion-page-enter > :is(.home-page, .product-detail-page) > *:nth-child(6) {
-    animation-delay: 275ms;
+    animation-delay: 175ms;
   }
 
   .motion-page-enter > *:nth-child(n + 7),
   .motion-page-enter
     > :is(.home-page, .product-detail-page)
     > *:nth-child(n + 7) {
-    animation-delay: 320ms;
+    animation-delay: 200ms;
   }
 
   /* -------------------------------------------------------------------

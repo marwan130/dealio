@@ -7,7 +7,6 @@ export function MetricStat({ label: c, value: f, note: x, tone: d = "" }) {
     children: [
       jsx("div", { className: "metric-label", children: c }),
       jsx("div", {
-        key: f,
         className: `metric-value ${d ? `metric-value--${d}` : ""}`,
         children: f,
       }),

@@ -42,7 +42,6 @@ export function Price({ amount: c, currencyCode: f, className: x }) {
             ? formatDisplayValue(c, N)
             : formatNumber(c, { maximumFractionDigits: 2 });
   return jsxs("span", {
-    key: A,
     className: "price-display",
     children: [
       jsx("strong", { className: x, children: A }),

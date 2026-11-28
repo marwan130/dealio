@@ -811,7 +811,7 @@ h3,
   position: relative;
   display: grid;
   place-items: center;
-  height: 112px;
+  height: 124px;
   border-bottom: 2.5px solid var(--text);
   background: var(--tile-panel);
   overflow: hidden;
@@ -836,8 +836,12 @@ h3,
   position: relative;
   z-index: 1;
   width: auto;
-  max-width: 58%;
-  height: 74px;
+  max-width: 72%;
+  height: 92px;
+  padding: 6px;
+  border: 2px solid var(--text);
+  border-radius: 8px;
+  background: #fff;
   object-fit: contain;
 }
 
@@ -954,7 +958,11 @@ h3,
   }
 
   .tracking-card-media {
-    height: 96px;
+    height: 104px;
+  }
+
+  .tracking-card-media img {
+    height: 76px;
   }
 }
 
@@ -3514,6 +3522,7 @@ input[type="number"] {
     plates fused into one long panel. */
 .page-wrap[data-page="dashboard"] > * + .dash-alerts,
 .page-wrap[data-page="dashboard"] > * + .dash-feed,
+.page-wrap[data-page="dashboard"] > * + .recent-deals,
 .page-wrap[data-page="dashboard"] > * + .guest-panel {
   margin-top: 18px !important;
 }
@@ -3523,7 +3532,7 @@ input[type="number"] {
     the stray corner watermark and the blank dot so the panel explains
     itself before the copy is read. */
 .page-wrap[data-page="dashboard"]
-  :is(.dash-feed, .dash-alerts, .dash-tracked-grid)
+  :is(.dash-feed, .dash-alerts, .dash-section, .dash-tracked-grid)
   .empty-state {
   width: 100% !important;
   max-width: none !important;
@@ -3534,13 +3543,13 @@ input[type="number"] {
 }
 
 .page-wrap[data-page="dashboard"]
-  :is(.dash-feed, .dash-alerts, .dash-tracked-grid)
+  :is(.dash-feed, .dash-alerts, .dash-section, .dash-tracked-grid)
   .empty-state::after {
   display: none;
 }
 
 .page-wrap[data-page="dashboard"]
-  :is(.dash-feed, .dash-alerts, .dash-tracked-grid)
+  :is(.dash-feed, .dash-alerts, .dash-section, .dash-tracked-grid)
   .empty-state
   .empty-ring {
   width: 58px;
@@ -3552,7 +3561,7 @@ input[type="number"] {
 }
 
 .page-wrap[data-page="dashboard"]
-  :is(.dash-feed, .dash-alerts, .dash-tracked-grid)
+  :is(.dash-feed, .dash-alerts, .dash-section, .dash-tracked-grid)
   .empty-state
   .empty-ring
   > * {
@@ -5829,9 +5838,30 @@ input[type="month"]::-webkit-calendar-picker-indicator {
   border-color: var(--line-strong) !important;
   border-radius: 13px !important;
 }
+/* Hover marks the card without repainting it. The photo plate, body and
+   action strip keep their own surfaces, so a search result never flashes
+   back to a flat neutral panel when the pointer enters. The border, lift and
+   hard accent shadow carry the interaction instead. */
 .page-wrap[data-page="discover"] .deal-card:hover {
   border-color: var(--brand) !important;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--text) 9%, transparent) !important;
+  box-shadow: 5px 5px 0 var(--brand) !important;
+  transform: translateY(-3px) !important;
+}
+
+/* A streaming/live result with no observed price should collapse to its
+   content instead of stretching into an empty footer. */
+.page-wrap[data-page="discover"] .deal-card--no-price {
+  align-self: start;
+}
+
+.page-wrap[data-page="discover"] .deal-card--no-price .deal-card-pricing {
+  margin-top: 0 !important;
+}
+
+.deal-current-price--unavailable {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--text-muted) !important;
 }
 
 .page-wrap[data-page="discover"] .deal-card-photo-wrap {

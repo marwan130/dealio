@@ -5787,13 +5787,13 @@ the button/list union. The border frame carries the shape instead. */
 }
 
 html {
-  overflow-x: hidden !important;
-  overflow-y: scroll !important;
+  overflow-x: clip !important;
+  overflow-y: auto !important;
 }
 
 body {
   min-height: 100vh !important;
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   overflow-y: visible !important;
 }
 
