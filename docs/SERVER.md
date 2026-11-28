@@ -22,7 +22,7 @@ Main route groups include `/v1/auth`, `/v1/products`, `/v1/products/search`, `/v
 2. `RabbitMqOutboxWorker` publishes persistent, versioned JSON messages to `dealio.work.v1`, using publisher confirms and retry timestamps for failures.
 3. The Python worker consumes `scrape.jobs.v1`, extracts JSON-LD Product data through Scrapling, and publishes a result. Malformed messages go to a dead-letter queue; transient failures use delayed retry queues with bounded jitter.
 4. The API result consumer validates job/listing identity, positive price, explicit ISO currency, configured store currency, and conservative title similarity. Accepted observations are persisted, then inbox/message ids prevent duplicate effects. Target evaluation follows commit.
-5. A scrape job can be checked by its owning user. Results can be `completed`, `rejected`, or `failed`.
+5. Users can check their own scrape jobs. Job results are `completed`, `rejected`, or `failed`.
 
 Hangfire evaluates price alerts every 15 minutes and queues up to 200 stale active offers per hour. The scheduled refresh includes only offers tied to active, unpaused accounts; it skips inactive or excluded listings, ignores observations newer than six hours, and enforces a four-hour per-offer queue cooldown. A database timestamp prevents repeat queueing after worker restarts. A separate bounded daily job creates resumable search sessions for actively tracked product/market pairs; only verified exact-title matches with compatible market/currency are attached automatically.
 
@@ -52,7 +52,7 @@ Use environment variables (double underscore maps to configuration sections):
 | `ProductDiscovery__Tavily__MonthlyQuota`, `ProductDiscovery__Tavily__MaxResults` | Provider quota and per-search result cap |
 | `CurrencyRates__ApiKey` | Optional CurrencyAPI key; absent means public ExchangeRate-API Open Access. Intraday rates require an eligible CurrencyAPI plan. |
 | `CurrencyRates__RefreshMinutes` | CurrencyAPI snapshot cache interval (default 1440 minutes to fit daily/free plans; set to the plan's update interval only when eligible). |
-| `Accounts__DeletionGraceDays` | Account deletion cancellation window (1–365 days; default 30) |
+| `Accounts__DeletionGraceDays` | Account deletion cancellation window (1-365 days; default 30) |
 
 Account controls include `PATCH /v1/users/me/tracking/pause`, `/resume`, `DELETE /v1/users/me`, and `POST /v1/users/me/deletion/cancel`. Account export is available at `GET /v1/users/me/export?format=json|csv`. Listing exclusions use `PATCH /v1/listings/{id}/exclude|include`. Progressive name search is available at `GET /v1/products/search/stream`; it streams candidate, source failure, `discoveryCompleted`, and terminal events through resumable search sessions. When discovered candidates still need retailer verification, `discoveryCompleted` lets the UI stop presenting source discovery as active while verification continues; the final `completed` event follows after verification.
 
@@ -62,7 +62,7 @@ Use `docker/.env.example` as a key checklist only. Replace every sample value wi
 
 ## Database and migrations
 
-Migrations are under `Dealio.Infrastructure/Migrations`. The API currently applies pending migrations during startup. This is convenient for local Compose but should be replaced by an explicit, serialized migration step for production. Back up the database before production migrations and verify restoration procedures before rollout. Migrations are additive; do not reset an existing database.
+Migrations are under `Dealio.Infrastructure/Migrations`. The API applies pending migrations during startup. This is convenient for local Compose but should be replaced by an explicit, serialized migration step for production. Back up the database before production migrations and verify restoration procedures before rollout. Migrations are additive; do not reset an existing database.
 
 For local development:
 

@@ -184,7 +184,7 @@ services:
       ProductDiscovery__Tavily__MonthlyQuota: ${TAVILY_MONTHLY_QUOTA:-1000}
       ProductDiscovery__Tavily__MaxResults: ${TAVILY_MAX_RESULTS:-20}
       AiSpecs__ApiKey: ${GEMINI_API_KEY:-}
-      AiSpecs__Model: ${GEMINI_MODEL:-gemini-2.0-flash}
+      AiSpecs__Model: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       Embeddings__ApiKey: ${GEMINI_API_KEY:-}
       Embeddings__Model: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
       Embeddings__Dimensions: 768

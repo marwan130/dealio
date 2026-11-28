@@ -18,7 +18,7 @@ Vite proxies `/v1` requests to `http://localhost:5001`. Set `VITE_API_URL` only 
 npm run build
 ```
 
-The production bundle is built into `dist/`. Full browser-based accessibility, responsive, and Arabic RTL review remains outstanding.
+Vite builds the production bundle into `dist/`. Full browser-based accessibility, responsive, and Arabic RTL review remains outstanding.
 
 ## Formatting
 

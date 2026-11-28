@@ -12,7 +12,7 @@ Tool binaries, virtual environments, package caches, and scan output stay in ign
 | Trivy | 0.76.1 | `.tools/trivy/0.76.1/trivy.exe` |
 | OWASP ZAP weekly | D-2026-10-29 | `.tools/zap/D-2026-10-29/ZAP_D-2026-10-29/zap.bat` |
 
-Archives were verified against upstream SHA-256 checksums before installation. This ZAP weekly build requires Java 21, so a portable Temurin JRE 21 is installed under `.tools/java/21.0.13/`; no machine-wide Java or PATH changes were made.
+Archives were verified against upstream SHA-256 checksums before installation. This ZAP weekly build requires Java 21, so a portable Temurin JRE 21 is installed under `.tools/java/21.0.13/`; installation made no machine-wide Java or PATH changes.
 
 ```powershell
 & .tools/graphify/venv/Scripts/graphify.exe --version
