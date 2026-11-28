@@ -47,6 +47,7 @@ export function AuthDialog({ onClose: c, onSuccess: f, notify: x }) {
         z.accessToken,
         z.name || String(ie.get("name") || z.email || "Account"),
         z.emailVerified === true,
+        z.refreshToken,
       );
     } catch (O) {
       const z = O instanceof Error ? O.message : d.authWorking;

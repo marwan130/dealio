@@ -294,6 +294,15 @@ export function AppRoot() {
       };
     }, [z, ie, _]),
     useEffect(() => {
+      const V = () => {
+        (N(null), U(""));
+      };
+      return (
+        window.addEventListener("dealio-auth-expired", V),
+        () => window.removeEventListener("dealio-auth-expired", V)
+      );
+    }, []),
+    useEffect(() => {
       localStorage.setItem("pt-theme", me);
       const V = window.matchMedia("(prefers-color-scheme: dark)"),
         fe = () => {
@@ -761,6 +770,7 @@ export function AppRoot() {
                               onClick: () => {
                                 (localStorage.removeItem("pt-token"),
                                   localStorage.removeItem("pt-name"),
+                                  localStorage.removeItem("pt-refresh"),
                                   N(null),
                                   U(""),
                                   Ge(H.signedOut));
@@ -1103,9 +1113,12 @@ export function AppRoot() {
           ie &&
             jsx(AuthDialog, {
               onClose: () => O(false),
-              onSuccess: (V, fe, Ae) => {
+              onSuccess: (V, fe, Ae, Re) => {
                 (localStorage.setItem("pt-token", V),
                   localStorage.setItem("pt-name", fe),
+                  Re
+                    ? localStorage.setItem("pt-refresh", Re)
+                    : localStorage.removeItem("pt-refresh"),
                   N(V),
                   U(fe),
                   O(false),

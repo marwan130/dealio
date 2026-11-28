@@ -99,6 +99,8 @@ function mountGoogleButton(dialog: HTMLElement) {
           if (!response.ok || !envelope.success || !envelope.data?.accessToken)
             throw new Error(copy.authGoogleIncomplete);
           localStorage.setItem("pt-token", envelope.data.accessToken);
+          if (envelope.data.refreshToken)
+            localStorage.setItem("pt-refresh", envelope.data.refreshToken);
           localStorage.setItem(
             "pt-name",
             envelope.data.name || envelope.data.email || "Account",

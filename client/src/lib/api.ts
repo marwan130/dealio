@@ -49,37 +49,113 @@ export const sanitizeImageUrl = (c, f) => {
 };
 
 const productImageCache = new Map();
+const productImageInFlight = new Map();
 
 export async function resolveProductImage(productId, pageUrl, refresh = false) {
   const key = productId || `url:${pageUrl || ""}`;
   if (refresh) productImageCache.delete(key);
   if (productImageCache.has(key)) return productImageCache.get(key);
   if (!productId && !pageUrl) return "";
+  if (!refresh && productImageInFlight.has(key))
+    return productImageInFlight.get(key);
   const query = productId
     ? `productId=${encodeURIComponent(productId)}`
     : `url=${encodeURIComponent(pageUrl)}`;
-  const p = await apiFetch(`/v1/products/image-resolve?${query}`);
-  const url = sanitizeImageUrl(typeof p === "string" ? p : p?.imageUrl || "");
-  productImageCache.set(key, url);
-  return url;
+  const promise = apiFetch(`/v1/products/image-resolve?${query}`)
+    .then((p) => {
+      const url = sanitizeImageUrl(
+        typeof p === "string" ? p : p?.imageUrl || "",
+      );
+      productImageCache.set(key, url);
+      return url;
+    })
+    .finally(() => {
+      productImageInFlight.delete(key);
+    });
+  productImageInFlight.set(key, promise);
+  return promise;
 }
 
-export async function apiFetch(c, f = {}) {
-  const x = localStorage.getItem("pt-token"),
-    d = await fetch(`${API_BASE_URL}${c}`, {
+let refreshInFlight = null;
+
+async function refreshSession() {
+  const refreshToken = localStorage.getItem("pt-refresh");
+  if (!refreshToken) return false;
+  if (!refreshInFlight) {
+    refreshInFlight = fetch(`${API_BASE_URL}/v1/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken }),
+    })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => null);
+        const data = payload && "data" in payload ? payload.data : payload;
+        if (!response.ok || !data?.accessToken) return false;
+        localStorage.setItem("pt-token", data.accessToken);
+        if (data.refreshToken)
+          localStorage.setItem("pt-refresh", data.refreshToken);
+        return true;
+      })
+      .catch(() => false)
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+  const refreshed = await refreshInFlight;
+  if (!refreshed) {
+    localStorage.removeItem("pt-token");
+    localStorage.removeItem("pt-name");
+    localStorage.removeItem("pt-refresh");
+    window.dispatchEvent(new Event("dealio-auth-expired"));
+  }
+  return refreshed;
+}
+
+async function request(c, f, token) {
+  const d = await fetch(`${API_BASE_URL}${c}`, {
       ...f,
       headers: {
         "Content-Type": "application/json",
-        ...(x ? { Authorization: `Bearer ${x}` } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...f.headers,
       },
     }),
     p = await d.json().catch(() => null);
+  return { response: d, payload: p };
+}
+
+export async function apiFetch(c, f = {}) {
+  let { response: d, payload: p } = await request(
+    c,
+    f,
+    localStorage.getItem("pt-token"),
+  );
+
+  if (
+    d.status === 401 &&
+    !c.startsWith("/v1/auth/") &&
+    (await refreshSession())
+  ) {
+    ({ response: d, payload: p } = await request(
+      c,
+      f,
+      localStorage.getItem("pt-token"),
+    ));
+  }
+
   if (!d.ok || p?.success === false) {
     const locale = document.documentElement.lang.toLowerCase().startsWith("ar")
       ? translations.ar
       : translations.en;
-    throw new Error(locale.requestFailed);
+    const serverMessage =
+      typeof p?.error?.message === "string" && p.error.message.trim()
+        ? p.error.message.trim()
+        : typeof p?.message === "string" && p.message.trim()
+          ? p.message.trim()
+          : "";
+    throw new Error(
+      d.status >= 500 || !serverMessage ? locale.requestFailed : serverMessage,
+    );
   }
   return p && "data" in p ? p.data : p;
 }
