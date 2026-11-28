@@ -430,7 +430,13 @@ export function AppRoot() {
     },
     Wa = (V) => {
       $(false);
-      const fe = asUuid(V.productId) || asUuid(V.productUrl);
+      // A catalog offer already knows its product id. Keep it: rebuilding the
+      // id from the store URL alone dropped it, so the dialog re-imported a
+      // product that already existed (409) and tracking never started.
+      const fe =
+        asUuid(V.productId) ||
+        asUuid(V.productUrl) ||
+        asUuid(V.existingProductId);
       M({
         ...V,
         submittedUrl: fe ? void 0 : V.productUrl,
@@ -454,7 +460,12 @@ export function AppRoot() {
         const Ae = (
           await apiFetch(`/v1/listings/by-product/${fe.productId}`)
         ).filter(
-          (It) => It.isActive && /^[A-Za-z]{3}$/.test(It.currencyCode || ""),
+          // A just-imported offer has no observation yet, so its currency is
+          // null. The search candidate still carries one; keep the listing and
+          // fall back to the candidate below.
+          (It) =>
+            It.isActive &&
+            (!It.currencyCode || /^[A-Za-z]{3}$/.test(It.currencyCode)),
         );
         const It =
           Ae.find(
@@ -467,16 +478,37 @@ export function AppRoot() {
               (Ca.storeName || "").toLowerCase() ===
                 (V.storeName || "").toLowerCase() &&
               Ca.currencyCode?.toUpperCase() === V.currency?.toUpperCase(),
-          );
-        if (!It || !Number.isFinite(It.currentPrice) || It.currentPrice <= 0)
+          ) ||
+          // Catalog suggestions carry a product id but no store URL, so pick
+          // the offer in the shopper's currency instead of failing the add.
+          Ae.find(
+            (Ca) =>
+              Ca.currencyCode?.toUpperCase() === V.currency?.toUpperCase(),
+          ) ||
+          Ae[0];
+        // A freshly imported offer may not have a price observation yet even
+        // though the search result carried one. Keep the candidate's price as
+        // the initial target instead of refusing to add the product.
+        const offerPrice =
+          It && Number.isFinite(It.currentPrice) && It.currentPrice > 0
+            ? It.currentPrice
+            : Number.isFinite(V.price) && V.price > 0
+              ? V.price
+              : null;
+        const offerCurrency = (
+          It?.currencyCode ||
+          V.currency ||
+          ""
+        ).toUpperCase();
+        if (!It || offerPrice == null || !/^[A-Za-z]{3}$/.test(offerCurrency))
           throw new Error(H.previewNoOffer);
         await apiFetch("/v1/tracking", {
           method: "POST",
           body: JSON.stringify({
             productId: fe.productId,
             listingId: It.listingId,
-            targetPrice: It.currentPrice,
-            currencyCode: It.currencyCode.toUpperCase(),
+            targetPrice: offerPrice,
+            currencyCode: offerCurrency,
             notifyEmail: true,
             notifyFurtherDecreaseEmail: true,
           }),
