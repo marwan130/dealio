@@ -21,6 +21,13 @@ export function TrackPriceDialog({
 }) {
   const U = useLocale(),
     S = useContext(DisplayCurrencyContext),
+    // Never let an empty display currency leak into the conversion or the
+    // submitted target price; fall back to the listing's own currency.
+    C = /^[A-Za-z]{3}$/.test(S)
+      ? S.toUpperCase()
+      : /^[A-Za-z]{3}$/.test(c.currency || "")
+        ? c.currency.toUpperCase()
+        : "",
     [o, A] = useState(""),
     [le, ae] = useState(false),
     [se, ie] = useState(true),
@@ -35,13 +42,13 @@ export function TrackPriceDialog({
           () => {
             ne = false;
           })
-        : c.currency.toUpperCase() === S
+        : c.currency.toUpperCase() === C
           ? (A(String(Math.max(1, Math.round(c.price)))),
             () => {
               ne = false;
             })
           : (A(""),
-            convertCurrency(c.price, c.currency, S)
+            convertCurrency(c.price, c.currency, C)
               .then((T) => {
                 ne &&
                   !$.current &&
@@ -54,10 +61,10 @@ export function TrackPriceDialog({
               ne = false;
             })
     );
-  }, [c.price, c.currency, S]);
+  }, [c.price, c.currency, C]);
   const _ = 9999999999,
     M = /^[A-Za-z]{3}$/.test(c.currency),
-    X = U.previewPriceLabel2(S),
+    X = U.previewPriceLabel2(C),
     G = useRef(void 0),
     Z = useRef(void 0),
     re = useRef(false),
@@ -142,21 +149,25 @@ export function TrackPriceDialog({
         v(U.previewInvalidCurrency);
         return;
       }
+      if (!C || !/^[A-Za-z]{3}$/.test(C)) {
+        v(U.previewInvalidCurrency);
+        return;
+      }
       (await apiFetch("/v1/tracking", {
         method: "POST",
         body: JSON.stringify({
           productId: H.productId,
           listingId: K.listingId,
           targetPrice: T,
-          currencyCode: S,
+          currencyCode: C,
           notifyEmail: se,
           notifyFurtherDecreaseEmail: O,
         }),
       }),
         v(U.previewTrackingStarted),
         p());
-    } catch {
-      v(U.requestFailed);
+    } catch (error) {
+      v(error?.message || U.requestFailed);
     } finally {
       ae(false);
     }

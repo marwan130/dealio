@@ -530,7 +530,10 @@ export function AppRoot() {
   if (location.pathname === "/reset-password")
     return jsx(ResetPasswordPage, { onContinue: Ne });
   const Cz = A && !Sz;
-  const yl = DISPLAY_CURRENCIES.includes(Q) ? Q : marketCurrencyOf(ue);
+  // "All markets" has no currency of its own. Falling back to an empty
+  // string used to break every conversion and the target-price dialog, so
+  // resolve to a real display currency at all times.
+  const yl = DISPLAY_CURRENCIES.includes(Q) ? Q : marketCurrencyOf(ue) || "USD";
   return jsx(LocaleContext.Provider, {
     value: H,
     children: jsx(DisplayCurrencyContext.Provider, {

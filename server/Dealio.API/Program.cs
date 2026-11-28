@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Dealio.API.Extensions;
+using Dealio.Domain.Markets;
 using Dealio.Infrastructure.Persistence;
 using Serilog;
 
@@ -66,6 +67,41 @@ using (var scope = app.Services.CreateScope())
         var cache = scope.ServiceProvider.GetService<Dealio.Application.Interfaces.Services.ICacheService>();
         if (cache is not null)
             await cache.RemoveAsync("categories:all");
+    }
+
+    // Display currencies (USD/EUR/GBP) and every market currency must exist as
+    // rows: trackings, stores and price history carry a currency foreign key,
+    // so tracking a product in a currency the catalog never used failed with
+    // an FK violation instead of starting the tracking. Integration tests seed
+    // only the currencies each scenario needs, so they opt out of this seed.
+    if (!app.Environment.IsEnvironment("Testing"))
+    {
+        var supportedCurrencies = MiddleEastMarkets.All
+            .Select(market => new Dealio.Domain.Entities.Currency
+            {
+                Code = market.CurrencyCode,
+                Name = market.CurrencyName,
+                Symbol = market.CurrencySymbol
+            })
+            .Concat(
+            [
+                new Dealio.Domain.Entities.Currency { Code = "USD", Name = "US dollar", Symbol = "$" },
+                new Dealio.Domain.Entities.Currency { Code = "EUR", Name = "Euro", Symbol = "€" },
+                new Dealio.Domain.Entities.Currency { Code = "GBP", Name = "British pound", Symbol = "£" }
+            ])
+            .GroupBy(currency => currency.Code, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .ToArray();
+        var existingCurrencyCodes = (await context.Currencies.Select(currency => currency.Code).ToListAsync())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var missingCurrencies = supportedCurrencies
+            .Where(currency => existingCurrencyCodes.Add(currency.Code))
+            .ToArray();
+        if (missingCurrencies.Length > 0)
+        {
+            context.Currencies.AddRange(missingCurrencies);
+            await context.SaveChangesAsync();
+        }
     }
 }
 
