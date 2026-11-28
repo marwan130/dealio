@@ -5895,10 +5895,13 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 
 /* Three controls do not fit side by side in a 240-275px card: the store link
    was clipped by the card edge. Give the primary action its own row and let
-   compare and store share the row below, with store pinned to the far edge. */
+   compare and store share the row below, with store pinned to the far edge.
+   Both rows are fixed so a card without a compare button (no price yet) keeps
+   the same action strip height as a fully priced one. */
 .page-wrap[data-page="discover"] .deal-card-actions {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 34px 34px;
   align-items: center !important;
   gap: 8px !important;
 }
@@ -5926,6 +5929,17 @@ input[type="month"]::-webkit-calendar-picker-indicator {
    when results stream in. */
 .page-wrap[data-page="discover"] .skeleton-deal-card {
   --skel: 1px;
+  /* Real result cards carry a 2px frame; the shared placeholder frame is
+     1.5px, which rounds down and leaves the skeleton 2px short. */
+  border-width: 2px !important;
+}
+
+/* A result without a price renders one text line instead of a price row, and
+   one without a compare button renders one control instead of two. Both used
+   to shave pixels off the card. A fixed body floor keeps every card in a row
+   the same height, priced or not, real or placeholder. */
+.page-wrap[data-page="discover"] .deal-card-body {
+  min-height: 241px;
 }
 .page-wrap[data-page="discover"] .skeleton-deal-card .deal-card-body {
   gap: 8px !important;
