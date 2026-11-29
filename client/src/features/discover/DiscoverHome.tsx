@@ -161,9 +161,6 @@ export function DiscoverHome({
               <span className="home-cover-art" aria-hidden="true">
                 <CategoryMark id={tile.id} />
               </span>
-              <span className="home-cover-index" aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
-              </span>
               <span className="home-cover-title">
                 {coverTitle(localizeCategory(tile.id, strings))}
               </span>

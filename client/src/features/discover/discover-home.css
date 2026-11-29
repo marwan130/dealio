@@ -37,7 +37,6 @@
 
 .home-cover {
   --cover-tone: var(--surface-container);
-  --cover-index: var(--text);
   position: relative;
   display: block;
   min-width: 0;
@@ -61,22 +60,18 @@
 
 .home-cover[data-tone="blue"] {
   --cover-tone: #4d91d8;
-  --cover-index: #13202e;
 }
 
 .home-cover[data-tone="coral"] {
   --cover-tone: #ff6257;
-  --cover-index: #2b0f0c;
 }
 
 .home-cover[data-tone="yellow"] {
   --cover-tone: #ffeb00;
-  --cover-index: #241f00;
 }
 
 .home-cover[data-tone="plain"] {
   --cover-tone: #c99355;
-  --cover-index: #2a1c10;
 }
 
 /* At six across, repeat the first row's tone order so the wall reads as
@@ -84,32 +79,26 @@
 @media (min-width: 761px) {
   .home-cover:nth-child(7) {
     --cover-tone: #4d91d8;
-    --cover-index: #13202e;
   }
 
   .home-cover:nth-child(8) {
     --cover-tone: #ff6257;
-    --cover-index: #2b0f0c;
   }
 
   .home-cover:nth-child(9) {
     --cover-tone: #ffeb00;
-    --cover-index: #241f00;
   }
 
   .home-cover:nth-child(10) {
     --cover-tone: #c99355;
-    --cover-index: #2a1c10;
   }
 
   .home-cover:nth-child(11) {
     --cover-tone: #4d91d8;
-    --cover-index: #13202e;
   }
 
   .home-cover:nth-child(12) {
     --cover-tone: #ff6257;
-    --cover-index: #2b0f0c;
   }
 }
 
@@ -161,6 +150,24 @@
   overflow: hidden;
 }
 
+/* Hovering dims the whole cover while its art drifts in, so the zoom lands on
+   a calmer plate and the title stays the brightest thing on the card. */
+.home-cover-art::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: #0c0a09;
+  content: "";
+  opacity: 0;
+  transition: opacity 1.4s ease-out;
+  pointer-events: none;
+}
+
+.home-cover:hover .home-cover-art::after,
+.home-cover:focus-visible .home-cover-art::after {
+  opacity: 0.38;
+}
+
 .home-cover-mark {
   width: 100%;
   height: 100%;
@@ -172,27 +179,15 @@
   transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The slow cover zoom: the art leans in over nine seconds. Leaving the cover
-   releases it quickly so the wall does not stay visually swollen. */
+/* The slow cover zoom: the art leans in over twenty-four seconds, so the
+   movement is barely perceptible. Leaving the cover releases it quickly so the
+   wall does not stay visually swollen. */
 .home-cover:hover .home-cover-mark,
 .home-cover:focus-visible .home-cover-mark {
   transform: scale(1.34);
-  transition-duration: 9s;
+  transition-duration: 24s;
   transition-timing-function: cubic-bezier(0.33, 0, 0.67, 1);
   will-change: transform;
-}
-
-.home-cover-index {
-  position: absolute;
-  z-index: 3;
-  inset-block-start: 8px;
-  inset-inline-start: 10px;
-  color: var(--cover-index);
-  font-family: "Anton", Impact, sans-serif;
-  font-size: clamp(9px, 6.8cqw, 11px);
-  line-height: 1;
-  letter-spacing: 0.1em;
-  opacity: 0.85;
 }
 
 .home-cover-title {
@@ -261,7 +256,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .home-cover,
-  .home-cover-mark {
+  .home-cover-mark,
+  .home-cover-art::after {
     transition: none !important;
   }
 
