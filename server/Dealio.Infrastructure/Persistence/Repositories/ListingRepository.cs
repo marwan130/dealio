@@ -56,7 +56,8 @@ public class ListingRepository : IListingRepository
             .Include(l => l.Product)
             .ThenInclude(product => product.Images)
             .Include(l => l.Store)
-            .Include(l => l.PriceHistories)
+            .Include(l => l.PriceHistories.OrderByDescending(history => history.RecordedAt).Take(1))
+            .AsSplitQuery()
             .Where(l => l.IsActive);
 
         if (!string.IsNullOrWhiteSpace(query))
@@ -82,26 +83,36 @@ public class ListingRepository : IListingRepository
             listingsQuery = listingsQuery.Where(l => l.Store.CurrencyCode == currencyCode);
         }
 
-        var listings = await listingsQuery.ToListAsync();
-
         if (minPrice.HasValue || maxPrice.HasValue)
         {
-            listings = listings.Where(l =>
-            {
-                var latestPrice = l.PriceHistories?.OrderByDescending(ph => ph.RecordedAt).FirstOrDefault();
-                if (latestPrice == null) return false;
+            listingsQuery = listingsQuery.Where(listing => listing.PriceHistories
+                .OrderByDescending(history => history.RecordedAt)
+                .Select(history => (decimal?)history.Price)
+                .FirstOrDefault() != null);
 
-                if (minPrice.HasValue && latestPrice.Price < minPrice.Value) return false;
-                if (maxPrice.HasValue && latestPrice.Price > maxPrice.Value) return false;
+            if (minPrice.HasValue)
+                listingsQuery = listingsQuery.Where(listing => listing.PriceHistories
+                    .OrderByDescending(history => history.RecordedAt)
+                    .Select(history => (decimal?)history.Price)
+                    .FirstOrDefault() >= minPrice.Value);
+            if (maxPrice.HasValue)
+                listingsQuery = listingsQuery.Where(listing => listing.PriceHistories
+                    .OrderByDescending(history => history.RecordedAt)
+                    .Select(history => (decimal?)history.Price)
+                    .FirstOrDefault() <= maxPrice.Value);
 
-                return true;
-            }).ToList();
+            return await listingsQuery
+                .OrderBy(listing => listing.ListingId)
+                .Skip(Math.Max(page, 0) * Math.Clamp(size, 1, 500))
+                .Take(Math.Clamp(size, 1, 500))
+                .ToListAsync();
         }
 
-        return listings
+        return await listingsQuery
             .OrderBy(l => l.ListingId)
             .Skip(Math.Max(page, 0) * Math.Clamp(size, 1, 500))
-            .Take(Math.Clamp(size, 1, 500));
+            .Take(Math.Clamp(size, 1, 500))
+            .ToListAsync();
     }
 
     public async Task<StoreProductListing?> GetByIdAsync(Guid listingId)
