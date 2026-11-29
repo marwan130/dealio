@@ -179,13 +179,13 @@
   transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The slow cover zoom: the art leans in over twenty-four seconds, so the
-   movement is barely perceptible. Leaving the cover releases it quickly so the
-   wall does not stay visually swollen. */
+/* The slow cover zoom: the art leans in over sixteen seconds, so the movement
+   is barely perceptible. Leaving the cover releases it quickly so the wall does
+   not stay visually swollen. */
 .home-cover:hover .home-cover-mark,
 .home-cover:focus-visible .home-cover-mark {
   transform: scale(1.34);
-  transition-duration: 24s;
+  transition-duration: 16s;
   transition-timing-function: cubic-bezier(0.33, 0, 0.67, 1);
   will-change: transform;
 }
