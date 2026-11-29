@@ -12,24 +12,31 @@ public sealed class ProductSearchSessionWorker(
     ILogger<ProductSearchSessionWorker> logger) : BackgroundService
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private const int WorkerCount = 3;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var recovered = false;
+        try
+        {
+            await RecoverInterruptedSessionsAsync(stoppingToken);
+            await Task.WhenAll(Enumerable.Range(0, WorkerCount)
+                .Select(workerNumber => RunQueueAsync(workerNumber, stoppingToken)));
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+        }
+    }
 
+    private async Task RunQueueAsync(int workerNumber, CancellationToken stoppingToken)
+    {
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                if (!recovered)
-                {
-                    await RecoverInterruptedSessionsAsync(stoppingToken);
-                    recovered = true;
-                }
-
                 var session = await ClaimNextAsync(stoppingToken);
                 if (session is null)
                 {
-                    await CleanupExpiredAsync(stoppingToken);
+                    if (workerNumber == 0) await CleanupExpiredAsync(stoppingToken);
                     await Task.Delay(TimeSpan.FromMilliseconds(500), stoppingToken);
                     continue;
                 }
@@ -75,6 +82,8 @@ public sealed class ProductSearchSessionWorker(
         var filter = JsonSerializer.Deserialize<ProductFilterRequest>(claimed.RequestPayload, JsonOptions)
             ?? throw new InvalidDataException("Stored search request is invalid.");
         using var appendLock = new SemaphoreSlim(1, 1);
+        using var stagingLock = new SemaphoreSlim(1, 1);
+        var stagingTasks = new System.Collections.Concurrent.ConcurrentBag<Task>();
         var candidateCount = 0;
         var failures = 0;
 
@@ -101,20 +110,13 @@ public sealed class ProductSearchSessionWorker(
                 await appendLock.WaitAsync(token);
                 try
                 {
-                    try
-                    {
-                        await verificationQueue.StageAsync(claimed.SessionId, candidate, token);
-                    }
-                    catch (Exception ex)
-                    {
-                        logger.LogWarning(ex, "Could not stage verification for candidate {Url} in search {SessionId}",
-                            candidate.ProductUrl, claimed.SessionId);
-                    }
                     appendBuffer.Add(("candidate", candidate));
                     candidateCount++;
-                    if (appendBuffer.Count >= 8) await FlushBufferAsync();
+                    if (candidateCount == 1 || appendBuffer.Count >= 8) await FlushBufferAsync();
                 }
                 finally { appendLock.Release(); }
+
+                stagingTasks.Add(StageCandidateAsync(candidate, token));
             }, ct, async (provider, exception, token) =>
             {
                 logger.LogWarning(exception, "Discovery provider {Provider} failed for search {SessionId}", provider, claimed.SessionId);
@@ -132,6 +134,7 @@ public sealed class ProductSearchSessionWorker(
                 finally { appendLock.Release(); }
             });
 
+            await Task.WhenAll(stagingTasks);
             var resultList = results.ToList();
             // Drain whatever the providers had queued when they all finished, so
             // the completion event never precedes the last candidates.
@@ -139,6 +142,28 @@ public sealed class ProductSearchSessionWorker(
             await FinishSearchAsync(claimed.SessionId,
                 new SearchCompletionPayload(resultList.Count, resultList.Count(x => x.IsVerified), candidateCount,
                     failures > 0, failures, service.HasMoreSearchPages(filter.Market, filter.Page)), ct);
+
+            async Task StageCandidateAsync(ProductSearchResult candidate, CancellationToken token)
+            {
+                await stagingLock.WaitAsync(token);
+                try
+                {
+                    await verificationQueue.StageAsync(claimed.SessionId, candidate, token);
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "Could not stage verification for candidate {Url} in search {SessionId}",
+                        candidate.ProductUrl, claimed.SessionId);
+                }
+                finally
+                {
+                    stagingLock.Release();
+                }
+            }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

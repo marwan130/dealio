@@ -1,6 +1,7 @@
 namespace Dealio.Application.Services;
 
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Logging;
@@ -61,13 +62,16 @@ public class ProductSearchService : IProductSearchService
         IProductDiscoveryProvider[] providers = _discoveryProviders.ToArray();
         var providerTasks = providers.Select(async provider =>
         {
+            var elapsed = Stopwatch.StartNew();
             try
             {
                 var candidates = await FilterByPriceRangeAsync(
                     await provider.SearchAsync(query, filter.Market, ct, filter.MinPrice, filter.MaxPrice, filter.Page, category?.Name),
                     filter, ct);
+                var candidateCount = 0;
                 foreach (var candidate in candidates)
                 {
+                    candidateCount++;
                     ApplyUrlMarket(candidate);
                     if (!SearchCandidateTitleMatcher.IsRelevantToSearch(candidate.Name, query)) continue;
                     if (!MatchesMarket(candidate.MarketCode, filter.Market)) continue;
@@ -78,11 +82,14 @@ public class ProductSearchService : IProductSearchService
                     if (!found.TryAdd(key, candidate)) continue;
                     await onCandidate(candidate, ct);
                 }
+                _logger.LogInformation("Discovery provider {Provider} returned {CandidateCount} candidates in {ElapsedMilliseconds} ms",
+                    provider.Name, candidateCount, elapsed.ElapsedMilliseconds);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Discovery provider {Provider} failed for a search", provider.Name);
+                _logger.LogWarning(ex, "Discovery provider {Provider} failed after {ElapsedMilliseconds} ms",
+                    provider.Name, elapsed.ElapsedMilliseconds);
                 if (onSourceFailure is not null) await onSourceFailure(provider.Name, ex, ct);
             }
         }).ToList();
