@@ -464,7 +464,7 @@
 
   .home-card,
   .home-deal-card,
-  .home-cat-tile,
+  .home-cover,
   .deal-card,
   .dash-tracked-card,
   .tracking-card,
@@ -486,7 +486,7 @@
     :is(
       .home-card,
       .home-deal-card,
-      .home-cat-tile,
+      .home-cover,
       .deal-card,
       .dash-tracked-card,
       .tracking-card,
@@ -510,18 +510,6 @@
   .tracking-card:hover .tracking-card-media img,
   .tracking-card:focus-within .tracking-card-media img {
     transform: scale(1.055);
-  }
-
-  .home-cat-mark {
-    transition:
-      rotate 420ms var(--motion-spring),
-      scale 420ms var(--motion-spring) !important;
-  }
-
-  .home-cat-tile:hover .home-cat-mark,
-  .home-cat-tile:focus-visible .home-cat-mark {
-    rotate: -3deg;
-    scale: 1.06;
   }
 
   /* -------------------------------------------------------------------
@@ -565,10 +553,6 @@
 
   .motion-page-enter .home-deal-card {
     animation-delay: 90ms;
-  }
-
-  .motion-page-enter .home-mosaic .home-editorial-photo {
-    animation: dealio-photo-settle 620ms var(--motion-spring) backwards;
   }
 
   /* Compare results and tracking rows join the same cascade. */

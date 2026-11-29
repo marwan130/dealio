@@ -152,7 +152,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-wrap:is([data-page="dashboard"], [data-page="discover"]) .home-cat-tile,
+  .page-wrap:is([data-page="dashboard"], [data-page="discover"]) .home-cover,
   .page-wrap:is([data-page="dashboard"], [data-page="discover"]) .home-card {
     scroll-behavior: auto;
     transition: none !important;
@@ -524,31 +524,6 @@
   .dashboard-editorial-photo.skeleton-box {
   -webkit-mask-image: none;
   mask-image: none;
-}
-
-.home-mosaic .home-editorial-photo.skeleton-box {
-  margin: 0 !important;
-}
-
-.home-mosaic .home-cat-tile-skel {
-  pointer-events: none;
-}
-
-.home-mosaic .home-cat-glyph-skel {
-  border-color: color-mix(in srgb, var(--text) 60%, transparent) !important;
-  animation: none !important;
-}
-
-.home-mosaic .home-cat-tile-skel:nth-child(3n + 1) .home-cat-glyph-skel {
-  background: var(--accent-blue) !important;
-}
-
-.home-mosaic .home-cat-tile-skel:nth-child(3n + 2) .home-cat-glyph-skel {
-  background: var(--accent-yellow) !important;
-}
-
-.home-mosaic .home-cat-tile-skel:nth-child(3n + 3) .home-cat-glyph-skel {
-  background: var(--brand) !important;
 }
 
 .dashboard-editorial-photo.skeleton-box {

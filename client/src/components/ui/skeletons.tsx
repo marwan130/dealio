@@ -5,6 +5,8 @@ import { translations } from "../../i18n";
 export function DiscoverPageSkeleton() {
   return jsxs("div", {
     className: "skeleton-page-wrap home-page",
+    role: "status",
+    "aria-busy": "true",
     "aria-label":
       translations[
         document.documentElement.lang.toLowerCase().startsWith("ar")
@@ -12,39 +14,34 @@ export function DiscoverPageSkeleton() {
           : "en"
       ].discoverSearching,
     children: [
-      jsxs("div", {
-        className: "home-mosaic",
+      jsxs("section", {
+        className: "home-categories-section",
         children: [
-          jsx("figure", { className: "home-editorial-photo skeleton-box" }),
-          jsxs("div", {
-            className: "home-category-panel",
-            children: [
-              jsx("span", {
-                className: "skeleton-box skeleton-mosaic-heading",
-              }),
-              jsxs("div", {
-                className: "home-categories",
-                children: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((f) =>
-                  jsxs(
-                    "span",
-                    {
-                      className: "home-cat-tile home-cat-tile-skel",
-                      children: [
-                        jsx("span", {
-                          className: "skeleton-box home-cat-glyph-skel",
-                          style: { borderRadius: 8 },
-                        }),
-                        jsx("span", {
-                          className: "skeleton-box home-cat-label-skel",
-                          style: { borderRadius: 4 },
-                        }),
-                      ],
-                    },
-                    f,
-                  ),
-                ),
-              }),
-            ],
+          jsx("div", {
+            className: "section-heading home-covers-heading",
+            children: jsx("span", {
+              className: "skeleton-box skeleton-mosaic-heading",
+            }),
+          }),
+          jsx("div", {
+            className: "home-categories",
+            children: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((f) =>
+              jsxs(
+                "span",
+                {
+                  className: "home-cover home-cover-skel",
+                  children: [
+                    jsx("span", {
+                      className: "skeleton-box home-cover-skel-art",
+                    }),
+                    jsx("span", {
+                      className: "skeleton-box home-cover-skel-title",
+                    }),
+                  ],
+                },
+                f,
+              ),
+            ),
           }),
         ],
       }),

@@ -6,7 +6,6 @@ import {
   PRODUCT_ILLUSTRATION_FALLBACK,
   ProductImage,
 } from "../../components/ui/ProductImage";
-import { CategoriesArt } from "../../components/ui/CategoriesArt";
 import { ScrollShelf } from "../../components/ui/ScrollShelf";
 import type {
   DiscoveryOverviewResponse,
@@ -45,10 +44,12 @@ const CATEGORY_TILES = [
 
 type CategoryTileId = (typeof CATEGORY_TILES)[number]["id"];
 
+const COVER_TONES = ["blue", "coral", "yellow", "plain"] as const;
+
 function CategoryMark({ id }: { id: CategoryTileId }) {
   return (
     <img
-      className="home-cat-mark"
+      className="home-cover-mark"
       src={`/dealio-context/illustrations/cat-${id}.svg`}
       alt=""
       aria-hidden="true"
@@ -77,6 +78,12 @@ function localizeCategory(
     groceries: strings.dealCategoryGroceries,
   };
   return map[tileId];
+}
+
+/* Keep the ampersand attached to the word after it so a wrapped cover title
+   reads "LAPTOPS" / "& COMPUTERS" instead of dangling the "&" alone. */
+function coverTitle(label: string) {
+  return label.replace(/ & /g, " &\u00A0");
 }
 
 function ShelfSkeleton({ count }: { count: number }) {
@@ -133,25 +140,34 @@ export function DiscoverHome({
     <div className="home-page">
       <h1 className="sr-only">{strings.navDiscover}</h1>
       <section
-        className="home-mosaic"
-        aria-label={strings.overviewCategoriesHeading}
+        className="home-categories-section"
+        aria-labelledby="home-categories-heading"
       >
-        <CategoriesArt className="home-editorial-photo" />
-        <div className="home-category-panel">
-          <h2>{strings.overviewCategoriesHeading}</h2>
-          <div className="home-categories">
-            {CATEGORY_TILES.map((tile) => (
-              <button
-                key={tile.id}
-                type="button"
-                className="home-cat-tile"
-                onClick={() => onSearch(tile.query)}
-              >
+        <div className="section-heading home-covers-heading">
+          <h2 id="home-categories-heading">
+            {strings.overviewCategoriesHeading}
+          </h2>
+        </div>
+        <div className="home-categories">
+          {CATEGORY_TILES.map((tile, index) => (
+            <button
+              key={tile.id}
+              type="button"
+              className="home-cover"
+              data-tone={COVER_TONES[index % COVER_TONES.length]}
+              onClick={() => onSearch(tile.query)}
+            >
+              <span className="home-cover-art" aria-hidden="true">
                 <CategoryMark id={tile.id} />
-                <span>{localizeCategory(tile.id, strings)}</span>
-              </button>
-            ))}
-          </div>
+              </span>
+              <span className="home-cover-index" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="home-cover-title">
+                {coverTitle(localizeCategory(tile.id, strings))}
+              </span>
+            </button>
+          ))}
         </div>
       </section>
 

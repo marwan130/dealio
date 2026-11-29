@@ -13,7 +13,7 @@ const INTERACTIVE_SELECTOR = [
   "button",
   "[role='button']",
   ".nav-item",
-  ".home-cat-tile",
+  ".home-cover",
   ".home-card-media",
   ".home-deal-card",
   ".shelf-arrow",
