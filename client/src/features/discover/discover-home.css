@@ -189,7 +189,7 @@
   inset-inline-start: 10px;
   color: var(--cover-index);
   font-family: "Anton", Impact, sans-serif;
-  font-size: clamp(8px, 6.8cqw, 11px);
+  font-size: clamp(9px, 6.8cqw, 11px);
   line-height: 1;
   letter-spacing: 0.1em;
   opacity: 0.85;

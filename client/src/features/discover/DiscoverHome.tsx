@@ -80,10 +80,11 @@ function localizeCategory(
   return map[tileId];
 }
 
-/* Keep the ampersand attached to the word after it so a wrapped cover title
-   reads "LAPTOPS" / "& COMPUTERS" instead of dangling the "&" alone. */
+/* Keep the ampersand on the first line of a wrapped title: the break is forced
+   after it, so "LAPTOPS & COMPUTERS" reads "LAPTOPS &" / "COMPUTERS" instead of
+   opening the second line with a lone "&". */
 function coverTitle(label: string) {
-  return label.replace(/ & /g, " &\u00A0");
+  return label.replace(/ & /g, "\u00A0& ");
 }
 
 function ShelfSkeleton({ count }: { count: number }) {
