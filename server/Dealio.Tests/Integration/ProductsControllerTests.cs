@@ -13,9 +13,16 @@ using Dealio.Domain.Entities;
 using Dealio.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 public class ProductsControllerTests : TestBase
 {
+    protected override void ConfigureTestServices(IServiceCollection services)
+    {
+        services.RemoveAll<IProductSpecService>();
+        services.AddSingleton<IProductSpecService, TestProductSpecService>();
+    }
+
     private async Task<string> GetAuthTokenAsync()
     {
         var registerRequest = new RegisterRequest
@@ -43,6 +50,46 @@ public class ProductsControllerTests : TestBase
     {
         var response = await Client.GetAsync("/v1/products");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task GetSpecs_WithoutCachedSheet_ReturnsNotFound()
+    {
+        var response = await Client.GetAsync($"/v1/products/{Guid.NewGuid()}/specs");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task GenerateSpecs_WithoutAuth_ReturnsUnauthorized()
+    {
+        var response = await Client.PostAsync($"/v1/products/{Guid.NewGuid()}/specs/generate", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task GenerateSpecsByName_WithInvalidName_ReturnsBadRequest()
+    {
+        var token = await GetAuthTokenAsync();
+        Client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+        var response = await Client.PostAsJsonAsync("/v1/products/specs/generate-by-name", new ProductSpecsResearchRequest { Name = " " });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task GenerateSpecsByName_WithValidName_ReturnsStructuredSheet()
+    {
+        var token = await GetAuthTokenAsync();
+        Client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+        var response = await Client.PostAsJsonAsync("/v1/products/specs/generate-by-name", new ProductSpecsResearchRequest { Name = "Example Camera X2" });
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        document.RootElement.GetProperty("data").GetProperty("fields")[0].GetProperty("label").GetString().Should().Be("Model");
     }
 
     [Theory]
@@ -381,4 +428,18 @@ public class ProductsControllerTests : TestBase
         var response = await Client.DeleteAsync($"/v1/products/{productId}");
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
+}
+
+internal sealed class TestProductSpecService : IProductSpecService
+{
+    public bool IsConfigured => true;
+
+    public Task<ProductSpecsResponse?> GetCachedAsync(Guid productId) => Task.FromResult<ProductSpecsResponse?>(null);
+
+    public Task<ProductSpecsResponse?> GenerateAsync(Guid productId) => Task.FromResult<ProductSpecsResponse?>(new ProductSpecsResponse { ProductId = productId });
+
+    public Task<ProductSpecsResponse?> ResearchByNameAsync(ProductSpecsResearchRequest request) => Task.FromResult<ProductSpecsResponse?>(new ProductSpecsResponse
+    {
+        Fields = [new ProductSpecField { Label = "Model", Value = "Example Camera X2" }]
+    });
 }
