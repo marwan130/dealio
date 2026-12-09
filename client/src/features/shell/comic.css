@@ -1144,6 +1144,102 @@ html {
   flex: none;
 }
 
+:root input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid var(--text);
+  border-radius: 3px 5px 3px 4px;
+  background: var(--surface-container);
+  color: #202020;
+  vertical-align: middle;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease;
+}
+
+:root input[type="checkbox"]::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg) scale(0);
+  transition: transform 100ms ease;
+}
+
+:root input[type="checkbox"]:checked {
+  border-color: var(--text);
+  background: var(--accent-yellow, #ffeb00);
+  box-shadow: 2px 2px 0 var(--text);
+}
+
+:root input[type="checkbox"]:checked::after {
+  transform: rotate(-45deg) scale(1);
+}
+
+:root input[type="checkbox"]:hover:not(:disabled) {
+  box-shadow: 2px 2px 0 var(--accent-blue, #4d91d8);
+}
+
+:root input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--accent-blue, #4d91d8);
+  outline-offset: 3px;
+}
+
+:root input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+:root .status.status--active,
+:root .comic-note.status.status--active {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  padding: 4px 10px !important;
+  border: 1px solid color-mix(in srgb, var(--green) 42%, var(--text)) !important;
+  border-radius: 999px !important;
+  background: var(--green-bg) !important;
+  box-shadow: 2px 2px 0 var(--text) !important;
+  color: var(--green) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  transform: none !important;
+}
+
+:root .status.status--paused,
+:root .comic-note.status.status--paused {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  padding: 4px 10px !important;
+  border: 1px solid color-mix(in srgb, var(--amber) 44%, var(--text)) !important;
+  border-radius: 999px !important;
+  background: var(--amber-bg) !important;
+  box-shadow: 2px 2px 0 var(--text) !important;
+  color: var(--amber) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  transform: none !important;
+}
+
 /* The open topbar dropdown is one ticket, not a button stacked on a panel.
    The frame alone carries the union, with no offset shadow line. */
 .topbar .custom-dropdown.is-open .custom-dropdown-btn,
