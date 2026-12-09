@@ -1,8 +1,24 @@
-# Dealio
+<h1 align="center">
+  <img src="docs/media/dealio-logo.png" alt="Dealio" width="220" />
+</h1>
 
 Dealio is a product discovery and automatic price tracking application. The repository contains a rebuilt React frontend, layered ASP.NET Core API, PostgreSQL database, a RabbitMQ-backed targeted scrape workflow, and a Python Scrapling worker.
 
 It also ships four measured AI features: semantic cross-store matching, LLM attribute extraction, natural-language catalog search, and a seven-day price-drop forecast. Each one has an offline evaluation set, unit tests, and recorded results in [`eval/`](eval/). The numbers in this README come from those result files, not from estimates.
+
+## Demo
+
+<p align="center">
+  <a href="docs/media/pricetracker-demo.mp4">
+    <img src="docs/media/pricetracker-poster.jpg" alt="Dealio demo: Discover page with search results and price-tracked products" width="760" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="docs/media/pricetracker-demo.mp4"><strong>▶ Watch the 3-minute demo</strong></a>
+  <br />
+  <sub>Search, track a product, compare offers, and read price history.</sub>
+</p>
 
 ## Project areas
 
