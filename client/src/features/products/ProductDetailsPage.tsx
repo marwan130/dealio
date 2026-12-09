@@ -4,6 +4,12 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { Icon } from "../../components/ui/Icon";
 import { Price } from "../../components/ui/Price";
 import {
+  chartWindow,
+  MAX_CHART_ZOOM,
+  PriceChartZoomControls,
+  useChartWheelZoom,
+} from "../../components/ui/PriceChartZoom";
+import {
   PRODUCT_ILLUSTRATION_FALLBACK,
   ProductImage,
 } from "../../components/ui/ProductImage";
@@ -22,13 +28,12 @@ import {
   formatDateOnly,
   formatShortDateOrDash,
 } from "../../lib/format";
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useRef, useState, useContext } from "react";
 import { DisplayCurrencyContext, useLocale } from "../../lib/i18n-context";
 import "./product-details.css";
 
 const SERIES_COLORS = ["#ff6257", "#4d91d8", "#55a878", "#f28c38"];
 const HISTORY_PAGE_SIZE = 200;
-const MAX_CHART_ZOOM = 8;
 const DAY_MS = 864e5;
 const STALE_AFTER_DAYS = 14;
 
@@ -60,11 +65,6 @@ interface TrackPayload {
   existingProductId?: string;
 }
 
-interface SpecSheet {
-  fields?: { label: string; value: string }[];
-  updatedAt?: string | null;
-}
-
 interface ProductDetailsPageProps {
   id: string;
   candidate?: SearchCandidate | null;
@@ -82,6 +82,13 @@ interface Movement {
   dir: "down" | "up";
   percent: number;
   since: string;
+}
+
+interface SpecSheet {
+  fields?: { label: string; value: string }[];
+  updatedAt?: string | null;
+  source?: string;
+  model?: string;
 }
 
 type OfferTrust = "inactive" | "noprice" | "stale" | "unverified" | "verified";
@@ -196,6 +203,7 @@ export function ProductDetailsPage({
   const [hiddenStores, setHiddenStores] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<"offers" | "history">("offers");
   const [chartZoom, setChartZoom] = useState(1);
+  const chartPlotRef = useRef<HTMLDivElement>(null);
   const [specSheet, setSpecSheet] = useState<SpecSheet | null>(null);
   const [specsResearching, setSpecsResearching] = useState(false);
   const [forecast, setForecast] = useState<PriceForecastResponse | null>(null);
@@ -203,6 +211,10 @@ export function ProductDetailsPage({
     null,
   );
   const [compareBusy, setCompareBusy] = useState(false);
+
+  useEffect(() => {
+    setChartZoom(1);
+  }, [id, range, hiddenStores]);
 
   useEffect(() => {
     if (!asUuid(id)) {
@@ -303,7 +315,7 @@ export function ProductDetailsPage({
       return;
     }
     if (!token) {
-      notify(v.compareSpecsSignIn);
+      onSignIn();
       return;
     }
     setCompareBusy(true);
@@ -318,30 +330,32 @@ export function ProductDetailsPage({
   }
 
   async function researchSpecs() {
-    if (!token || specsResearching) return;
+    if (!token) {
+      onSignIn();
+      return;
+    }
+    if (!product?.name || specsResearching) return;
+
     setSpecsResearching(true);
     try {
-      // Catalog products keep their cached, per-product sheet. A product that
-      // only exists as a watched store page is researched from its name, so
-      // the retailer page never has to be imported or scraped for specs.
       const sheet = effectiveId
         ? await apiFetch(`/v1/products/${effectiveId}/specs/generate`, {
             method: "POST",
           })
-        : product?.name
-          ? await apiFetch("/v1/products/specs/generate-by-name", {
-              method: "POST",
-              body: JSON.stringify({
-                name: product.name,
-                brand: product.brand || undefined,
-                category: product.category || undefined,
-                description: product.description || undefined,
-              }),
-            })
-          : null;
+        : await apiFetch("/v1/products/specs/generate-by-name", {
+            method: "POST",
+            body: JSON.stringify({
+              name: product.name,
+              brand: product.brand || undefined,
+              category: product.category || undefined,
+              description: product.description || undefined,
+              market: product.storeName || undefined,
+            }),
+          });
       if (sheet) setSpecSheet(sheet);
-    } catch {
-      notify(v.compareSpecsFailed);
+      else notify(v.compareSpecsFailed);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : v.compareSpecsFailed);
     } finally {
       setSpecsResearching(false);
     }
@@ -356,13 +370,14 @@ export function ProductDetailsPage({
     setOffersLoaded(false);
     setTrackings([]);
     setSpecSheet(null);
+    setSpecsResearching(false);
     setResolvedProductId(null);
     if (!asUuid(id)) {
       if (id === "candidate" && candidate?.productUrl) {
         setProduct({
           productId: null,
           name: candidate.name || "",
-          description: candidate.description || "",
+          description: "",
           brand: "",
           category: "",
           storeName: candidate.storeName || "",
@@ -523,6 +538,10 @@ export function ProductDetailsPage({
         )[0]
       : null;
   const isCatalog = Boolean(asUuid(id));
+  const detailDescription =
+    isCatalog && product?.description?.trim() && product.description.length <= 500
+      ? product.description.trim()
+      : "";
   const heroPrice = isCatalog
     ? offersLoaded
       ? (currentOffer?.currentPrice ?? null)
@@ -533,14 +552,6 @@ export function ProductDetailsPage({
     product?.currencyCode ||
     product?.currency ||
     null;
-  const heroPriceLabel = currentOffer
-    ? v.productPriceSource(currentOffer.storeName)
-    : isCatalog
-      ? v.productPriceNotConfirmed
-      : product?.isVerified
-        ? v.productPriceSource(product.storeName ?? "")
-        : v.productOfferUnverified;
-
   const currentOfferHistory = currentOffer
     ? (histories[currentOffer.listingId] ?? []).toSorted(
         (a, b) => +new Date(a.recordedAt) - +new Date(b.recordedAt),
@@ -570,9 +581,6 @@ export function ProductDetailsPage({
       product?.productUrl && (product.lowestPrice ?? 0) > 0 && product.currency,
     );
   const inCompare = Boolean(effectiveId && compareIds.includes(effectiveId));
-  // Any product page with a name can ask the model for specs, even when the
-  // page has no catalog row or a missing price.
-  const canSpecs = Boolean(effectiveId) || Boolean(product?.name);
   const canTrack = !isCatalog || offers.some((listing) => listing.isActive);
   const trackDisabled = isCatalog ? !trackableOffer : !product?.productUrl;
   const handleTrack = () => {
@@ -612,14 +620,7 @@ export function ProductDetailsPage({
   const spanEnd = visible.length
     ? +new Date(visible[visible.length - 1].recordedAt)
     : 0;
-  const windowAt = (factor: number) =>
-    factor <= 1
-      ? visible
-      : visible.filter(
-          (obs) =>
-            +new Date(obs.recordedAt) >=
-            spanEnd - (spanEnd - spanStart) / factor,
-        );
+  const windowAt = (factor: number) => chartWindow(visible, factor);
 
   const zoom =
     visible.length < 2 || windowAt(chartZoom).length >= 2 ? chartZoom : 1;
@@ -628,6 +629,13 @@ export function ProductDetailsPage({
     zoom < MAX_CHART_ZOOM &&
     spanEnd > spanStart &&
     windowAt(zoom * 2).length >= 2;
+  useChartWheelZoom(
+    chartPlotRef,
+    zoom,
+    canZoomIn,
+    setChartZoom,
+    !historyLoading && chartRows.length > 1,
+  );
 
   const minPrice = chartRows.length
     ? Math.min(...chartRows.map((o) => o.price))
@@ -798,7 +806,11 @@ export function ProductDetailsPage({
               </span>
             ) : null}
           </div>
-          <p className="product-hero-price-source">{heroPriceLabel}</p>
+          {currentOffer ? (
+            <p className="product-hero-price-source">
+              {v.productPriceSource(currentOffer.storeName)}
+            </p>
+          ) : null}
           {movement ? (
             <p
               className={`product-detail-movement product-detail-movement--${movement.dir} comic-note ${movement.dir === "down" ? "comic-note--green" : "comic-note--warm"}`}
@@ -969,7 +981,6 @@ export function ProductDetailsPage({
                 </thead>
                 <tbody>
                   {visibleOffers.map((listing) => {
-                    const trust = offerTrust(listing);
                     const isBest = listing.listingId === bestListingId;
                     return (
                       <tr
@@ -980,7 +991,6 @@ export function ProductDetailsPage({
                         data-offer-checked={formatDateOnly(
                           listing.lastScrapedAt,
                         )}
-                        data-offer-trust={trust}
                       >
                         <td>
                           <a
@@ -1005,28 +1015,6 @@ export function ProductDetailsPage({
                               currencyCode={listing.currencyCode}
                               className={undefined}
                             />
-                            <span
-                              className={`offer-flag offer-flag--${trust}`}
-                              title={
-                                trust === "verified"
-                                  ? v.productOfferVerifiedHint
-                                  : trust === "stale"
-                                    ? v.productOfferStaleHint
-                                    : trust === "unverified"
-                                      ? v.productOfferUnverifiedHint
-                                      : v.productOfferNoPriceHint
-                              }
-                            >
-                              {trust === "verified"
-                                ? v.productOfferVerified
-                                : trust === "stale"
-                                  ? v.productOfferStale
-                                  : trust === "unverified"
-                                    ? v.productOfferUnverified
-                                    : trust === "inactive"
-                                      ? v.productInactiveListing
-                                      : v.productOfferNoPrice}
-                            </span>
                           </div>
                         </td>
                         <td data-label={v.productLastChecked}>
@@ -1051,7 +1039,7 @@ export function ProductDetailsPage({
                         </td>
                         <td>
                           <span
-                            className={`status ${listing.isActive ? "status--active" : "status--paused"}`}
+                            className={`status ${listing.isActive ? "status--active comic-note comic-note--green" : "status--paused"}`}
                           >
                             <i />
                             {listing.isActive
@@ -1115,34 +1103,11 @@ export function ProductDetailsPage({
               onChange={(next: string) => setRange(next)}
             />
             {visible.length && chartCurrencies.length === 1 ? (
-              <div
-                className="chart-zoom"
-                role="group"
-                aria-label={v.productChartZoom}
-              >
-                <button
-                  type="button"
-                  className="chart-zoom-btn"
-                  aria-label={v.productChartZoomOut}
-                  title={v.productChartZoomOut}
-                  disabled={zoom <= 1}
-                  onClick={() => setChartZoom(Math.max(1, zoom / 2))}
-                >
-                  <Icon name="minus" />
-                </button>
-                <button
-                  type="button"
-                  className="chart-zoom-btn"
-                  aria-label={v.productChartZoomIn}
-                  title={v.productChartZoomIn}
-                  disabled={!canZoomIn}
-                  onClick={() =>
-                    setChartZoom(Math.min(MAX_CHART_ZOOM, zoom * 2))
-                  }
-                >
-                  <Icon name="plus" />
-                </button>
-              </div>
+              <PriceChartZoomControls
+                zoom={zoom}
+                canZoomIn={canZoomIn}
+                onChange={setChartZoom}
+              />
             ) : null}
           </div>
           <p className="sr-only" aria-live="polite">
@@ -1219,6 +1184,7 @@ export function ProductDetailsPage({
                       <span>{chartDisplay(minPrice, chartCurrencies[0])}</span>
                     </div>
                     <div
+                      ref={chartPlotRef}
                       className="chart-plot"
                       role="group"
                       aria-label={v.productHistoryChartLabel(
@@ -1355,7 +1321,7 @@ export function ProductDetailsPage({
         </section>
       </div>
 
-      {isCatalog || product.description ? (
+      {isCatalog ? (
         <section
           className="content-section product-detail-section product-details-section"
           id="details"
@@ -1369,10 +1335,6 @@ export function ProductDetailsPage({
             <div>
               <span>{v.productMarketCurrency}</span>
               <strong>{heroCurrency || v.compareUnavailable}</strong>
-            </div>
-            <div>
-              <span>{v.storeOffersHeading}</span>
-              <strong>{v.productOffersCount(visibleOffers.length)}</strong>
             </div>
             {currentOffer ? (
               <div>
@@ -1390,61 +1352,63 @@ export function ProductDetailsPage({
             </div>
           </div>
 
-          {canSpecs ? (
-            <div className="product-specs">
-              <div className="product-specs-head">
-                <h3>{v.productSpecsHeading}</h3>
-                {specSheet?.fields?.length ? (
-                  <span className="product-specs-note comic-note comic-note--blue">
-                    {v.compareSpecsAiNote}
-                  </span>
-                ) : null}
-              </div>
-              {specSheet?.fields?.length ? (
-                <>
-                  <dl className="product-spec-grid">
-                    {specSheet.fields.map((field, index) => (
-                      <div key={`${field.label}-${index}`}>
-                        <dt>{field.label}</dt>
-                        <dd>{field.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {specSheet.updatedAt ? (
-                    <p className="product-specs-source">
-                      {v.productSpecsUpdated(
-                        formatDateOnly(specSheet.updatedAt),
-                      )}
-                    </p>
-                  ) : null}
-                </>
-              ) : token ? (
-                <div className="product-specs-empty">
-                  <div>
-                    <strong>{v.productSpecsEmpty}</strong>
-                    <p>{v.productSpecsEmptyBody}</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="button button--tonal button--small"
-                    disabled={specsResearching}
-                    onClick={researchSpecs}
-                  >
-                    <Icon name="search" />
-                    {specsResearching
-                      ? v.compareResearching
-                      : v.compareResearchSpecs}
-                  </button>
+          {detailDescription ? (
+            <p className="product-details-description">{detailDescription}</p>
+          ) : null}
+        </section>
+      ) : null}
+
+      {product ? (
+        <section className="content-section product-detail-section product-specs-section">
+          <div className="section-heading product-specs-head">
+            <div>
+              <h2>{v.productSpecsHeading}</h2>
+              <p className="product-specs-note">{v.compareSpecsAiNote}</p>
+            </div>
+            {specSheet?.updatedAt ? (
+              <span className="product-specs-updated">
+                {v.productSpecsUpdated(formatDateOnly(specSheet.updatedAt))}
+              </span>
+            ) : null}
+          </div>
+          {specSheet?.fields?.length ? (
+            <dl className="product-spec-grid">
+              {specSheet.fields.map((field, index) => (
+                <div key={`${field.label}-${index}`}>
+                  <dt>{field.label}</dt>
+                  <dd>{field.value}</dd>
                 </div>
+              ))}
+            </dl>
+          ) : (
+            <div className="product-specs-empty">
+              <div>
+                <strong>{v.productSpecsEmpty}</strong>
+                <p>{v.productSpecsEmptyBody}</p>
+              </div>
+              {token ? (
+                <button
+                  type="button"
+                  className="button button--tonal product-specs-action"
+                  disabled={specsResearching}
+                  onClick={() => void researchSpecs()}
+                >
+                  <Icon name="search" />
+                  {specsResearching
+                    ? v.compareResearching
+                    : v.compareResearchSpecs}
+                </button>
               ) : (
-                <p className="product-specs-signin">{v.compareSpecsSignIn}</p>
+                <button
+                  type="button"
+                  className="button button--blue product-specs-action"
+                  onClick={onSignIn}
+                >
+                  {v.compareSpecsSignIn}
+                </button>
               )}
             </div>
-          ) : null}
-
-          {product.description ? (
-            <p className="product-details-description">{product.description}</p>
-          ) : null}
+          )}
         </section>
       ) : null}
 
