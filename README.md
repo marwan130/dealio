@@ -32,7 +32,8 @@ It also ships four measured AI features: semantic cross-store matching, LLM attr
 
 | Feature                 | How it works                                                                                                                                                                                                                                                                                                  | Where it runs                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Semantic matching       | Product title and spec text are embedded with Gemini (`gemini-embedding-001`, 768 dimensions), stored in a pgvector column with an HNSW index, and compared across stores. A deterministic spec guard (brand, storage, model tokens) rejects implausible pairs before they are merged.                      | `ProductMatchingService`, `GeminiEmbeddingService`, `ProductEnrichmentWorker` |
+| Semantic matching       | Product title and spec text are embedded with Gemini (`gemini-embedding-001`, 768 dimensions), stored in the one-to-one `ProductEmbeddings` table with a pgvector HNSW index, and compared across stores. A deterministic spec guard (brand, storage, model tokens) rejects implausible pairs before they are merged. | `ProductMatchingService`, `GeminiEmbeddingService`, `ProductEnrichmentWorker` |
+| Product specifications  | A signed-in user can request an LLM-researched sheet. Catalog sheets are cached in `ProductSpecs`; candidate detail pages can request a transient sheet by product name. The compare view aligns each sheet by its field labels. | `GeminiProductSpecService`, `ProductDetailsPage`, `ComparePage` |
 | Attribute extraction    | The title is parsed into strict JSON (`brand`, `model`, `storage`, `color`, `condition`), validated, and cached in Redis by title hash. Provider failures fall back to a heuristic parser without breaking the request.                                                                             | `GeminiAttributeExtractor`, `ProductAttributeService`                           |
 | Natural-language search | The query becomes structured filters plus a query embedding. Hard filters are applied in SQL and results are ranked by cosine similarity, with a similarity-only retry when soft filters are too narrow. Results are scoped to the selected market when one is set. Parsed queries and embeddings are cached. | `GeminiQueryParser`, `NaturalSearchService`                                     |
 | Price forecast          | A Python service scores the stored observation series and returns `wait` / `buy`, a drop probability, and a moving-average baseline for context. A missing service or short history returns `available: false`, never an API error.                                                                     | `forecast/`, `PriceForecastService`                                             |
@@ -49,6 +50,9 @@ All routes are under the existing API prefix and use the shared `search` rate li
 | `GET` | `/v1/products/{productId}/attributes` | Cached attributes for one product. |
 | `POST` | `/v1/products/{productId}/attributes/extract` | Extract and persist attributes; an existing row is returned without a provider call. |
 | `POST` | `/v1/products/attributes/parse` | Parse a title without writing a product; used by the evaluation suite. |
+| `GET` | `/v1/products/{productId}/specs` | Cached LLM product specifications, when available. |
+| `POST` | `/v1/products/{productId}/specs/generate` | Authenticated spec research, cached per catalog product. |
+| `POST` | `/v1/products/specs/generate-by-name` | Authenticated transient research for a candidate not yet in the catalog. |
 | `GET` | `/v1/products/{productId}/price-forecast` | Seven-day drop outlook. Always `200`; `available: false` when history is short or the service is down. |
 | `POST` | `forecast:8000/predict` | Internal forecast-service route, private to the Compose network. |
 
@@ -68,7 +72,7 @@ Add these to `docker/.env` (see [`docker/.env.example`](docker/.env.example)):
 | `NATURAL_SEARCH_MIN_SIMILARITY` | `0.55`                  | Cosine cutoff for retrieval.                                                           |
 | `FORECAST_TIMEOUT_MS`           | `2500`                  | API-side forecast timeout.                                                             |
 
-The database image is `pgvector/pgvector:pg16`. The `AddProductEmbeddings` and `AddProductAttributes` EF migrations create the vector column, HNSW index, and attribute table; the API applies them on startup in development.
+The database image is `pgvector/pgvector:pg16`. The `AddProductEmbeddings` migration creates a one-to-one `ProductEmbeddings` table with the HNSW-indexed vector, and `AddProductAttributes` creates the attribute table. The API applies migrations on startup in development.
 
 ## Local setup
 
@@ -191,7 +195,7 @@ The model predicts whether any price in the next seven days will be at least 2% 
 | Moving-average baseline     | 0.02      | 0.6844   | 0.1730    | 0.1434 | 0.1568 | 0.5426  |
 | Histogram gradient boosting | 0.21      | 0.6979   | 0.3810    | 0.7614 | 0.5078 | 0.7945  |
 
-The model catches about three quarters of real drops, but precision is 0.38: it flags roughly 38% of days while the true drop rate is about 20%. Read `wait` as "a drop is more likely than usual", not as a promise. That is still a large lift over the baseline, but honest precision matters more than the headline recall.
+On the simulated test split, the model finds about three quarters of drops, but precision is 0.38: of the days it flags, roughly 38% contain a drop. Read `wait` as "a drop is more likely than usual", not as a promise.
 
 **The training data is simulated.** The live database currently has only a few dozen observations with at most five points per listing, which cannot support a time-based train/test split. `forecast/dataset.py` generates deterministic series from four documented behaviours (stable, promo, clearance, volatile) with a fixed seed, and the Docker build trains from that generator so the shipped model matches the code. The result table measures the synthetic distribution, not live-market accuracy. When real history reaches a usable volume, replace `load_rows` with a CSV/database source; the features, split, and evaluation stay unchanged.
 
